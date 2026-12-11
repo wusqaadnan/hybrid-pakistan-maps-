@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local server database (created on first run)
+server/data/
+
+# Road photo dataset (download again with ml/cv/download_cv_data.py)
+ml/cv/data/
+# Cached model features (rebuilt by ml/cv/exp_89.py)
+ml/cv/cache/
+
+# Static copy for Netlify Drop (made from the app files)
+deploy/
+
+# Secrets and editor files
+.env
+*.log
+!ml/collect.log
+.vscode/

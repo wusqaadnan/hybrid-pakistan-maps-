@@ -1,0 +1,14 @@
+{
+ "chosen_on_val": "single: ResNet50V2",
+ "val_accuracy": 0.8736,
+ "test_accuracy": 0.8212,
+ "test_problem_accuracy": 0.9453,
+ "test_clean_accuracy": 0.7734,
+ "test_photos": 274,
+ "per_backbone_val": {
+  "ResNet50V2": 0.8736,
+  "MobileNetV2": 0.8625,
+  "DenseNet121": 0.855,
+  "EfficientNetB0": 0.8439
+ }
+}

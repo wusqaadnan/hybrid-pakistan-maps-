@@ -1,0 +1,61 @@
+{
+ "dataset_rows": 1120,
+ "train_rows": 896,
+ "test_rows": 224,
+ "models": {
+  "Speed-table formula (no ML)": {
+   "MAE_min": 5.539,
+   "RMSE_min": 6.818,
+   "R2": 0.9576,
+   "MAPE_pct": 18.69
+  },
+  "Linear Regression": {
+   "MAE_min": 1.075,
+   "RMSE_min": 1.723,
+   "R2": 0.9973,
+   "MAPE_pct": 6.52,
+   "CV5_MAE_min": 1.08
+  },
+  "Random Forest": {
+   "MAE_min": 1.031,
+   "RMSE_min": 1.762,
+   "R2": 0.9972,
+   "MAPE_pct": 9.59,
+   "CV5_MAE_min": 1.31
+  },
+  "Gradient Boosting": {
+   "MAE_min": 1.07,
+   "RMSE_min": 1.753,
+   "R2": 0.9972,
+   "MAPE_pct": 8.7,
+   "CV5_MAE_min": 1.176
+  },
+  "Deep Neural Network (Keras)": {
+   "MAE_min": 2.122,
+   "RMSE_min": 2.92,
+   "R2": 0.9922,
+   "MAPE_pct": 9.07,
+   "epochs_trained": 247
+  }
+ },
+ "random_forest_feature_importance": {
+  "foot_km": 0.8011,
+  "log_route_km": 0.0994,
+  "route_km": 0.0907,
+  "car_km": 0.003,
+  "detour": 0.0024,
+  "straight_km": 0.001,
+  "turns": 0.0008,
+  "turns_per_km": 0.0004,
+  "city_mux": 0.0004,
+  "city_pew": 0.0003,
+  "car_turns": 0.0002,
+  "city_isb": 0.0001,
+  "roundabouts": 0.0001,
+  "city_lhr": 0.0,
+  "city_fsd": 0.0,
+  "city_qta": 0.0,
+  "city_khi": 0.0,
+  "is_car": 0.0
+ }
+}

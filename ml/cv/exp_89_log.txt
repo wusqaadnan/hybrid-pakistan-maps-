@@ -1,0 +1,26 @@
+MobileNetV2      val 0.862  C=0.003  (3s)
+EfficientNetB0   val 0.844  C=0.01  (3s)
+ResNet50V2       val 0.874  C=0.03  (3s)
+DenseNet121      val 0.855  C=0.0003  (2s)
+  val 0.874  single ResNet50V2
+  val 0.870  vote   ResNet50V2+MobileNetV2+EfficientNetB0
+  val 0.870  vote   ResNet50V2+MobileNetV2+DenseNet121+EfficientNetB0
+  val 0.862  single MobileNetV2
+  val 0.862  vote   ResNet50V2+MobileNetV2
+  val 0.862  concat ResNet50V2+MobileNetV2+EfficientNetB0
+  val 0.859  concat ResNet50V2+MobileNetV2
+  val 0.859  vote   ResNet50V2+DenseNet121
+{
+ "chosen_on_val": "single: ResNet50V2",
+ "val_accuracy": 0.8736,
+ "test_accuracy": 0.8212,
+ "test_problem_accuracy": 0.9453,
+ "test_clean_accuracy": 0.7734,
+ "test_photos": 274,
+ "per_backbone_val": {
+  "ResNet50V2": 0.8736,
+  "MobileNetV2": 0.8625,
+  "DenseNet121": 0.855,
+  "EfficientNetB0": 0.8439
+ }
+}

@@ -1,0 +1,757 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796711995.219005   28380 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796712005.229981   28380 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING:tensorflow:TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11. Even if CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+train 1114 {'normal': 133, 'pothole': 546, 'damaged': 435}
+val 269 {'normal': 29, 'pothole': 126, 'damaged': 114}
+test 274 {'normal': 29, 'pothole': 117, 'damaged': 128}
+Model: "roadnet"
++--------------------------------------------------------------------------+
+| Layer (type)                    | Output Shape           |       Param # |
+|---------------------------------+------------------------+---------------|
+| conv2d (Conv2D)                 | (None, 64, 64, 16)     |           448 |
+|---------------------------------+------------------------+---------------|
+| max_pooling2d (MaxPooling2D)    | (None, 32, 32, 16)     |             0 |
+|---------------------------------+------------------------+---------------|
+| conv2d_1 (Conv2D)               | (None, 32, 32, 32)     |         4,640 |
+|---------------------------------+------------------------+---------------|
+| max_pooling2d_1 (MaxPooling2D)  | (None, 16, 16, 32)     |             0 |
+|---------------------------------+------------------------+---------------|
+| conv2d_2 (Conv2D)               | (None, 16, 16, 64)     |        18,496 |
+|---------------------------------+------------------------+---------------|
+| max_pooling2d_2 (MaxPooling2D)  | (None, 8, 8, 64)       |             0 |
+|---------------------------------+------------------------+---------------|
+| conv2d_3 (Conv2D)               | (None, 8, 8, 64)       |        36,928 |
+|---------------------------------+------------------------+---------------|
+| global_average_pooling2d        | (None, 64)             |             0 |
+| (GlobalAveragePooling2D)        |                        |               |
+|---------------------------------+------------------------+---------------|
+| dropout (Dropout)               | (None, 64)             |             0 |
+|---------------------------------+------------------------+---------------|
+| dense (Dense)                   | (None, 64)             |         4,160 |
+|---------------------------------+------------------------+---------------|
+| dense_1 (Dense)                 | (None, 3)              |           195 |
++--------------------------------------------------------------------------+
+ Total params: 64,867 (253.39 KB)
+ Trainable params: 64,867 (253.39 KB)
+ Non-trainable params: 0 (0.00 B)
+Epoch 1/120
+35/35 - 7s - 187ms/step - accuracy: 0.2531 - loss: 1.0926 - val_accuracy: 0.2528 - val_loss: 1.0904 - learning_rate: 0.0010
+Epoch 2/120
+35/35 - 2s - 67ms/step - accuracy: 0.4120 - loss: 0.9436 - val_accuracy: 0.5688 - val_loss: 0.9187 - learning_rate: 0.0010
+Epoch 3/120
+35/35 - 2s - 71ms/step - accuracy: 0.5189 - loss: 0.8416 - val_accuracy: 0.5167 - val_loss: 0.9591 - learning_rate: 0.0010
+Epoch 4/120
+35/35 - 3s - 86ms/step - accuracy: 0.5458 - loss: 0.7359 - val_accuracy: 0.5465 - val_loss: 0.7277 - learning_rate: 0.0010
+Epoch 5/120
+35/35 - 2s - 67ms/step - accuracy: 0.5494 - loss: 0.6873 - val_accuracy: 0.5911 - val_loss: 0.6970 - learning_rate: 0.0010
+Epoch 6/120
+35/35 - 2s - 67ms/step - accuracy: 0.5458 - loss: 0.7447 - val_accuracy: 0.5985 - val_loss: 0.8070 - learning_rate: 0.0010
+Epoch 7/120
+35/35 - 2s - 66ms/step - accuracy: 0.5467 - loss: 0.7253 - val_accuracy: 0.6208 - val_loss: 0.7285 - learning_rate: 0.0010
+Epoch 8/120
+35/35 - 2s - 68ms/step - accuracy: 0.5754 - loss: 0.6749 - val_accuracy: 0.5985 - val_loss: 0.7670 - learning_rate: 0.0010
+Epoch 9/120
+35/35 - 2s - 68ms/step - accuracy: 0.5655 - loss: 0.6435 - val_accuracy: 0.6097 - val_loss: 0.7174 - learning_rate: 0.0010
+Epoch 10/120
+35/35 - 2s - 64ms/step - accuracy: 0.5862 - loss: 0.6480 - val_accuracy: 0.6320 - val_loss: 0.6852 - learning_rate: 0.0010
+Epoch 11/120
+35/35 - 2s - 58ms/step - accuracy: 0.5961 - loss: 0.6469 - val_accuracy: 0.6245 - val_loss: 0.6705 - learning_rate: 0.0010
+Epoch 12/120
+35/35 - 2s - 60ms/step - accuracy: 0.5943 - loss: 0.6414 - val_accuracy: 0.6097 - val_loss: 0.6767 - learning_rate: 0.0010
+Epoch 13/120
+35/35 - 2s - 66ms/step - accuracy: 0.6068 - loss: 0.6149 - val_accuracy: 0.6097 - val_loss: 0.6381 - learning_rate: 0.0010
+Epoch 14/120
+35/35 - 2s - 67ms/step - accuracy: 0.5853 - loss: 0.6326 - val_accuracy: 0.6208 - val_loss: 0.6461 - learning_rate: 0.0010
+Epoch 15/120
+35/35 - 2s - 59ms/step - accuracy: 0.5961 - loss: 0.6019 - val_accuracy: 0.6134 - val_loss: 0.6856 - learning_rate: 0.0010
+Epoch 16/120
+35/35 - 3s - 85ms/step - accuracy: 0.5772 - loss: 0.6395 - val_accuracy: 0.6320 - val_loss: 0.6427 - learning_rate: 0.0010
+Epoch 17/120
+35/35 - 2s - 67ms/step - accuracy: 0.5934 - loss: 0.6111 - val_accuracy: 0.6022 - val_loss: 0.6267 - learning_rate: 0.0010
+Epoch 18/120
+35/35 - 3s - 80ms/step - accuracy: 0.5889 - loss: 0.6033 - val_accuracy: 0.6245 - val_loss: 0.6496 - learning_rate: 0.0010
+Epoch 19/120
+35/35 - 2s - 57ms/step - accuracy: 0.6086 - loss: 0.6012 - val_accuracy: 0.6357 - val_loss: 0.6256 - learning_rate: 0.0010
+Epoch 20/120
+35/35 - 2s - 62ms/step - accuracy: 0.6014 - loss: 0.5863 - val_accuracy: 0.6506 - val_loss: 0.6111 - learning_rate: 0.0010
+Epoch 21/120
+35/35 - 3s - 78ms/step - accuracy: 0.5952 - loss: 0.5953 - val_accuracy: 0.6208 - val_loss: 0.6626 - learning_rate: 0.0010
+Epoch 22/120
+35/35 - 2s - 67ms/step - accuracy: 0.6032 - loss: 0.5767 - val_accuracy: 0.6357 - val_loss: 0.6235 - learning_rate: 0.0010
+Epoch 23/120
+35/35 - 2s - 65ms/step - accuracy: 0.6113 - loss: 0.5750 - val_accuracy: 0.6506 - val_loss: 0.6159 - learning_rate: 0.0010
+Epoch 24/120
+35/35 - 2s - 64ms/step - accuracy: 0.5978 - loss: 0.5618 - val_accuracy: 0.6506 - val_loss: 0.6049 - learning_rate: 0.0010
+Epoch 25/120
+35/35 - 2s - 68ms/step - accuracy: 0.6203 - loss: 0.5929 - val_accuracy: 0.6617 - val_loss: 0.6130 - learning_rate: 0.0010
+Epoch 26/120
+35/35 - 2s - 66ms/step - accuracy: 0.6266 - loss: 0.5985 - val_accuracy: 0.6580 - val_loss: 0.6012 - learning_rate: 0.0010
+Epoch 27/120
+35/35 - 2s - 68ms/step - accuracy: 0.6104 - loss: 0.5697 - val_accuracy: 0.6840 - val_loss: 0.5978 - learning_rate: 0.0010
+Epoch 28/120
+35/35 - 2s - 66ms/step - accuracy: 0.6212 - loss: 0.5676 - val_accuracy: 0.6691 - val_loss: 0.5908 - learning_rate: 0.0010
+Epoch 29/120
+35/35 - 2s - 62ms/step - accuracy: 0.6284 - loss: 0.5579 - val_accuracy: 0.6283 - val_loss: 0.6629 - learning_rate: 0.0010
+Epoch 30/120
+35/35 - 2s - 59ms/step - accuracy: 0.6149 - loss: 0.5602 - val_accuracy: 0.6580 - val_loss: 0.5830 - learning_rate: 0.0010
+Epoch 31/120
+35/35 - 2s - 67ms/step - accuracy: 0.6508 - loss: 0.5347 - val_accuracy: 0.6729 - val_loss: 0.5816 - learning_rate: 0.0010
+Epoch 32/120
+35/35 - 2s - 64ms/step - accuracy: 0.6104 - loss: 0.5798 - val_accuracy: 0.6208 - val_loss: 0.6005 - learning_rate: 0.0010
+Epoch 33/120
+35/35 - 2s - 65ms/step - accuracy: 0.6158 - loss: 0.5540 - val_accuracy: 0.6617 - val_loss: 0.6000 - learning_rate: 0.0010
+Epoch 34/120
+35/35 - 2s - 68ms/step - accuracy: 0.6275 - loss: 0.5491 - val_accuracy: 0.6877 - val_loss: 0.5867 - learning_rate: 0.0010
+Epoch 35/120
+35/35 - 3s - 80ms/step - accuracy: 0.6293 - loss: 0.5378 - val_accuracy: 0.6431 - val_loss: 0.6125 - learning_rate: 0.0010
+Epoch 36/120
+35/35 - 2s - 67ms/step - accuracy: 0.6158 - loss: 0.5721 - val_accuracy: 0.6766 - val_loss: 0.6085 - learning_rate: 0.0010
+Epoch 37/120
+35/35 - 2s - 66ms/step - accuracy: 0.6418 - loss: 0.5534 - val_accuracy: 0.6840 - val_loss: 0.5695 - learning_rate: 0.0010
+Epoch 38/120
+35/35 - 2s - 55ms/step - accuracy: 0.6400 - loss: 0.5329 - val_accuracy: 0.6914 - val_loss: 0.5691 - learning_rate: 0.0010
+Epoch 39/120
+35/35 - 3s - 80ms/step - accuracy: 0.6562 - loss: 0.5851 - val_accuracy: 0.6989 - val_loss: 0.6205 - learning_rate: 0.0010
+Epoch 40/120
+35/35 - 2s - 64ms/step - accuracy: 0.6176 - loss: 0.5917 - val_accuracy: 0.6877 - val_loss: 0.5859 - learning_rate: 0.0010
+Epoch 41/120
+35/35 - 2s - 65ms/step - accuracy: 0.6481 - loss: 0.5357 - val_accuracy: 0.6952 - val_loss: 0.5660 - learning_rate: 0.0010
+Epoch 42/120
+35/35 - 2s - 68ms/step - accuracy: 0.6427 - loss: 0.5393 - val_accuracy: 0.6952 - val_loss: 0.5550 - learning_rate: 0.0010
+Epoch 43/120
+35/35 - 2s - 69ms/step - accuracy: 0.6553 - loss: 0.5427 - val_accuracy: 0.7175 - val_loss: 0.5551 - learning_rate: 0.0010
+Epoch 44/120
+35/35 - 2s - 66ms/step - accuracy: 0.6580 - loss: 0.5352 - val_accuracy: 0.6877 - val_loss: 0.5581 - learning_rate: 0.0010
+Epoch 45/120
+35/35 - 2s - 55ms/step - accuracy: 0.6526 - loss: 0.5387 - val_accuracy: 0.6617 - val_loss: 0.5757 - learning_rate: 0.0010
+Epoch 46/120
+35/35 - 3s - 79ms/step - accuracy: 0.6463 - loss: 0.5328 - val_accuracy: 0.7100 - val_loss: 0.5624 - learning_rate: 0.0010
+Epoch 47/120
+35/35 - 3s - 81ms/step - accuracy: 0.6454 - loss: 0.5176 - val_accuracy: 0.6840 - val_loss: 0.5627 - learning_rate: 0.0010
+Epoch 48/120
+35/35 - 3s - 81ms/step - accuracy: 0.6086 - loss: 0.5615 - val_accuracy: 0.6952 - val_loss: 0.5976 - learning_rate: 0.0010
+Epoch 49/120
+35/35 - 3s - 79ms/step - accuracy: 0.6607 - loss: 0.5395 - val_accuracy: 0.6617 - val_loss: 0.5945 - learning_rate: 5.0000e-04
+Epoch 50/120
+35/35 - 2s - 67ms/step - accuracy: 0.6786 - loss: 0.5164 - val_accuracy: 0.6691 - val_loss: 0.5850 - learning_rate: 5.0000e-04
+Epoch 51/120
+35/35 - 3s - 81ms/step - accuracy: 0.6732 - loss: 0.5092 - val_accuracy: 0.6617 - val_loss: 0.6030 - learning_rate: 5.0000e-04
+Epoch 52/120
+35/35 - 3s - 80ms/step - accuracy: 0.6679 - loss: 0.5072 - val_accuracy: 0.6803 - val_loss: 0.5470 - learning_rate: 5.0000e-04
+Epoch 53/120
+35/35 - 3s - 79ms/step - accuracy: 0.6688 - loss: 0.4976 - val_accuracy: 0.6766 - val_loss: 0.5733 - learning_rate: 5.0000e-04
+Epoch 54/120
+35/35 - 2s - 65ms/step - accuracy: 0.6975 - loss: 0.5071 - val_accuracy: 0.6877 - val_loss: 0.5664 - learning_rate: 5.0000e-04
+Epoch 55/120
+35/35 - 2s - 65ms/step - accuracy: 0.6750 - loss: 0.4927 - val_accuracy: 0.6803 - val_loss: 0.5770 - learning_rate: 5.0000e-04
+Epoch 56/120
+35/35 - 2s - 68ms/step - accuracy: 0.6786 - loss: 0.4982 - val_accuracy: 0.6654 - val_loss: 0.6127 - learning_rate: 5.0000e-04
+Epoch 57/120
+35/35 - 2s - 63ms/step - accuracy: 0.6822 - loss: 0.4884 - val_accuracy: 0.6803 - val_loss: 0.5802 - learning_rate: 5.0000e-04
+Epoch 58/120
+35/35 - 2s - 68ms/step - accuracy: 0.6741 - loss: 0.4924 - val_accuracy: 0.6729 - val_loss: 0.5514 - learning_rate: 5.0000e-04
+Epoch 59/120
+35/35 - 2s - 66ms/step - accuracy: 0.6777 - loss: 0.4866 - val_accuracy: 0.7026 - val_loss: 0.5335 - learning_rate: 2.5000e-04
+Epoch 60/120
+35/35 - 2s - 64ms/step - accuracy: 0.6912 - loss: 0.4833 - val_accuracy: 0.6989 - val_loss: 0.5510 - learning_rate: 2.5000e-04
+Epoch 61/120
+35/35 - 2s - 65ms/step - accuracy: 0.7038 - loss: 0.4730 - val_accuracy: 0.7212 - val_loss: 0.5236 - learning_rate: 2.5000e-04
+Epoch 62/120
+35/35 - 3s - 78ms/step - accuracy: 0.7002 - loss: 0.4739 - val_accuracy: 0.6840 - val_loss: 0.5617 - learning_rate: 2.5000e-04
+Epoch 63/120
+35/35 - 2s - 68ms/step - accuracy: 0.7092 - loss: 0.4605 - val_accuracy: 0.6840 - val_loss: 0.5557 - learning_rate: 2.5000e-04
+Epoch 64/120
+35/35 - 2s - 67ms/step - accuracy: 0.6876 - loss: 0.4831 - val_accuracy: 0.6691 - val_loss: 0.5768 - learning_rate: 2.5000e-04
+Epoch 65/120
+35/35 - 2s - 67ms/step - accuracy: 0.7011 - loss: 0.4741 - val_accuracy: 0.7100 - val_loss: 0.5515 - learning_rate: 2.5000e-04
+Epoch 66/120
+35/35 - 2s - 65ms/step - accuracy: 0.7092 - loss: 0.4792 - val_accuracy: 0.7212 - val_loss: 0.5326 - learning_rate: 2.5000e-04
+Epoch 67/120
+35/35 - 2s - 59ms/step - accuracy: 0.7208 - loss: 0.4595 - val_accuracy: 0.7323 - val_loss: 0.5410 - learning_rate: 2.5000e-04
+Epoch 68/120
+35/35 - 2s - 68ms/step - accuracy: 0.7074 - loss: 0.4564 - val_accuracy: 0.7026 - val_loss: 0.5280 - learning_rate: 1.2500e-04
+Epoch 69/120
+35/35 - 2s - 66ms/step - accuracy: 0.7208 - loss: 0.4520 - val_accuracy: 0.6989 - val_loss: 0.5428 - learning_rate: 1.2500e-04
+Epoch 70/120
+35/35 - 2s - 67ms/step - accuracy: 0.7127 - loss: 0.4665 - val_accuracy: 0.7063 - val_loss: 0.5426 - learning_rate: 1.2500e-04
+Epoch 71/120
+35/35 - 2s - 64ms/step - accuracy: 0.7226 - loss: 0.4438 - val_accuracy: 0.7138 - val_loss: 0.5231 - learning_rate: 1.2500e-04
+Epoch 72/120
+35/35 - 2s - 69ms/step - accuracy: 0.7208 - loss: 0.4560 - val_accuracy: 0.7249 - val_loss: 0.5313 - learning_rate: 1.2500e-04
+Epoch 73/120
+35/35 - 2s - 69ms/step - accuracy: 0.7047 - loss: 0.4545 - val_accuracy: 0.7286 - val_loss: 0.5181 - learning_rate: 1.2500e-04
+Epoch 74/120
+35/35 - 2s - 69ms/step - accuracy: 0.7226 - loss: 0.4397 - val_accuracy: 0.7100 - val_loss: 0.5270 - learning_rate: 1.2500e-04
+Epoch 75/120
+35/35 - 2s - 61ms/step - accuracy: 0.7199 - loss: 0.4514 - val_accuracy: 0.7175 - val_loss: 0.5320 - learning_rate: 1.2500e-04
+Epoch 76/120
+35/35 - 2s - 69ms/step - accuracy: 0.7172 - loss: 0.4457 - val_accuracy: 0.7286 - val_loss: 0.5326 - learning_rate: 1.2500e-04
+Epoch 77/120
+35/35 - 2s - 63ms/step - accuracy: 0.7208 - loss: 0.4394 - val_accuracy: 0.7175 - val_loss: 0.5392 - learning_rate: 1.2500e-04
+Epoch 78/120
+35/35 - 2s - 63ms/step - accuracy: 0.7226 - loss: 0.4410 - val_accuracy: 0.7398 - val_loss: 0.5215 - learning_rate: 1.2500e-04
+Epoch 79/120
+35/35 - 2s - 66ms/step - accuracy: 0.7316 - loss: 0.4354 - val_accuracy: 0.7286 - val_loss: 0.5264 - learning_rate: 1.2500e-04
+Epoch 80/120
+35/35 - 3s - 82ms/step - accuracy: 0.7172 - loss: 0.4449 - val_accuracy: 0.7249 - val_loss: 0.5308 - learning_rate: 6.2500e-05
+Epoch 81/120
+35/35 - 2s - 68ms/step - accuracy: 0.7343 - loss: 0.4389 - val_accuracy: 0.7249 - val_loss: 0.5325 - learning_rate: 6.2500e-05
+Epoch 82/120
+35/35 - 2s - 65ms/step - accuracy: 0.7262 - loss: 0.4385 - val_accuracy: 0.7323 - val_loss: 0.5312 - learning_rate: 6.2500e-05
+Epoch 83/120
+35/35 - 2s - 67ms/step - accuracy: 0.7334 - loss: 0.4418 - val_accuracy: 0.7323 - val_loss: 0.5228 - learning_rate: 6.2500e-05
+Epoch 84/120
+35/35 - 2s - 57ms/step - accuracy: 0.7262 - loss: 0.4401 - val_accuracy: 0.7361 - val_loss: 0.5108 - learning_rate: 6.2500e-05
+Epoch 85/120
+35/35 - 3s - 81ms/step - accuracy: 0.7280 - loss: 0.4406 - val_accuracy: 0.7323 - val_loss: 0.5127 - learning_rate: 6.2500e-05
+Epoch 86/120
+35/35 - 3s - 88ms/step - accuracy: 0.7496 - loss: 0.4254 - val_accuracy: 0.7286 - val_loss: 0.5116 - learning_rate: 6.2500e-05
+Epoch 87/120
+35/35 - 2s - 66ms/step - accuracy: 0.7298 - loss: 0.4451 - val_accuracy: 0.7286 - val_loss: 0.5283 - learning_rate: 6.2500e-05
+Epoch 88/120
+35/35 - 2s - 68ms/step - accuracy: 0.7208 - loss: 0.4440 - val_accuracy: 0.7435 - val_loss: 0.5187 - learning_rate: 6.2500e-05
+Epoch 89/120
+35/35 - 2s - 58ms/step - accuracy: 0.7388 - loss: 0.4368 - val_accuracy: 0.7286 - val_loss: 0.5240 - learning_rate: 6.2500e-05
+Epoch 90/120
+35/35 - 2s - 65ms/step - accuracy: 0.7469 - loss: 0.4314 - val_accuracy: 0.7323 - val_loss: 0.5172 - learning_rate: 6.2500e-05
+Epoch 91/120
+35/35 - 2s - 67ms/step - accuracy: 0.7226 - loss: 0.4444 - val_accuracy: 0.7286 - val_loss: 0.5189 - learning_rate: 3.1250e-05
+Epoch 92/120
+35/35 - 2s - 58ms/step - accuracy: 0.7442 - loss: 0.4264 - val_accuracy: 0.7361 - val_loss: 0.5142 - learning_rate: 3.1250e-05
+Epoch 93/120
+35/35 - 2s - 68ms/step - accuracy: 0.7343 - loss: 0.4248 - val_accuracy: 0.7286 - val_loss: 0.5089 - learning_rate: 3.1250e-05
+Epoch 94/120
+35/35 - 3s - 76ms/step - accuracy: 0.7388 - loss: 0.4320 - val_accuracy: 0.7361 - val_loss: 0.5159 - learning_rate: 3.1250e-05
+Epoch 95/120
+35/35 - 3s - 81ms/step - accuracy: 0.7298 - loss: 0.4329 - val_accuracy: 0.7398 - val_loss: 0.5209 - learning_rate: 3.1250e-05
+Epoch 96/120
+35/35 - 2s - 67ms/step - accuracy: 0.7397 - loss: 0.4299 - val_accuracy: 0.7398 - val_loss: 0.5175 - learning_rate: 3.1250e-05
+Epoch 97/120
+35/35 - 2s - 66ms/step - accuracy: 0.7460 - loss: 0.4306 - val_accuracy: 0.7286 - val_loss: 0.5140 - learning_rate: 3.1250e-05
+Epoch 98/120
+35/35 - 2s - 67ms/step - accuracy: 0.7298 - loss: 0.4292 - val_accuracy: 0.7398 - val_loss: 0.5171 - learning_rate: 3.1250e-05
+Epoch 99/120
+35/35 - 2s - 62ms/step - accuracy: 0.7199 - loss: 0.4244 - val_accuracy: 0.7435 - val_loss: 0.5132 - learning_rate: 3.1250e-05
+Epoch 100/120
+35/35 - 2s - 67ms/step - accuracy: 0.7388 - loss: 0.4289 - val_accuracy: 0.7323 - val_loss: 0.5123 - learning_rate: 1.5625e-05
+Epoch 101/120
+35/35 - 2s - 66ms/step - accuracy: 0.7442 - loss: 0.4200 - val_accuracy: 0.7286 - val_loss: 0.5155 - learning_rate: 1.5625e-05
+Epoch 102/120
+35/35 - 2s - 63ms/step - accuracy: 0.7442 - loss: 0.4270 - val_accuracy: 0.7323 - val_loss: 0.5172 - learning_rate: 1.5625e-05
+Epoch 103/120
+35/35 - 3s - 82ms/step - accuracy: 0.7370 - loss: 0.4264 - val_accuracy: 0.7286 - val_loss: 0.5156 - learning_rate: 1.5625e-05
+Epoch 104/120
+35/35 - 2s - 65ms/step - accuracy: 0.7433 - loss: 0.4258 - val_accuracy: 0.7323 - val_loss: 0.5135 - learning_rate: 1.5625e-05
+Epoch 105/120
+35/35 - 2s - 67ms/step - accuracy: 0.7343 - loss: 0.4254 - val_accuracy: 0.7361 - val_loss: 0.5182 - learning_rate: 1.5625e-05
+Epoch 106/120
+35/35 - 2s - 68ms/step - accuracy: 0.7379 - loss: 0.4290 - val_accuracy: 0.7286 - val_loss: 0.5149 - learning_rate: 1.0000e-05
+Epoch 107/120
+35/35 - 3s - 78ms/step - accuracy: 0.7442 - loss: 0.4222 - val_accuracy: 0.7286 - val_loss: 0.5138 - learning_rate: 1.0000e-05
+Epoch 108/120
+35/35 - 3s - 79ms/step - accuracy: 0.7361 - loss: 0.4190 - val_accuracy: 0.7323 - val_loss: 0.5113 - learning_rate: 1.0000e-05
+Epoch 109/120
+35/35 - 2s - 58ms/step - accuracy: 0.7531 - loss: 0.4183 - val_accuracy: 0.7323 - val_loss: 0.5137 - learning_rate: 1.0000e-05
+
+RoadNet CNN (in the app): accuracy 0.734, macro F1 0.719
+              precision    recall  f1-score   support
+
+      normal       0.54      0.86      0.67        29
+     pothole       0.67      0.73      0.70       117
+     damaged       0.89      0.71      0.79       128
+
+    accuracy                           0.73       274
+   macro avg       0.70      0.77      0.72       274
+weighted avg       0.76      0.73      0.74       274
+
+Downloading data from https://storage.googleapis.com/tensorflow/keras-applications/mobilenet_v2/mobilenet_v2_weights_tf_dim_ordering_tf_kernels_1.0_96_no_top.h5
+
+[1m      0/9406464[0m [37m====================[0m [1m0s[0m 0s/step
+[1m  16384/9406464[0m [37m====================[0m [1m1:13[0m 8us/step
+[1m  24576/9406464[0m [37m====================[0m [1m3:05[0m 20us/step
+[1m  32768/9406464[0m [37m====================[0m [1m2:46[0m 18us/step
+[1m  40960/9406464[0m [37m====================[0m [1m2:37[0m 17us/step
+[1m  49152/9406464[0m [37m====================[0m [1m2:56[0m 19us/step
+[1m  57344/9406464[0m [37m====================[0m [1m2:41[0m 17us/step
+[1m  65536/9406464[0m [37m====================[0m [1m2:35[0m 17us/step
+[1m  73728/9406464[0m [37m====================[0m [1m2:25[0m 16us/step
+[1m  81920/9406464[0m [37m====================[0m [1m2:20[0m 15us/step
+[1m  90112/9406464[0m [37m====================[0m [1m2:13[0m 14us/step
+[1m 106496/9406464[0m [37m====================[0m [1m2:01[0m 13us/step
+[1m 122880/9406464[0m [37m====================[0m [1m1:52[0m 12us/step
+[1m 139264/9406464[0m [37m====================[0m [1m1:45[0m 11us/step
+[1m 147456/9406464[0m [37m====================[0m [1m2:15[0m 15us/step
+[1m 180224/9406464[0m [37m====================[0m [1m1:55[0m 12us/step
+[1m 204800/9406464[0m [37m====================[0m [1m1:45[0m 11us/step
+[1m 237568/9406464[0m [37m====================[0m [1m1:33[0m 10us/step
+[1m 278528/9406464[0m [37m====================[0m [1m1:26[0m 9us/step 
+[1m 401408/9406464[0m [37m====================[0m [1m1:10[0m 8us/step
+[1m 409600/9406464[0m [37m====================[0m [1m1:20[0m 9us/step
+[1m 663552/9406464[0m [32m=[0m[37m===================[0m [1m54s[0m 6us/step 
+[1m 712704/9406464[0m [32m=[0m[37m===================[0m [1m51s[0m 6us/step
+[1m 737280/9406464[0m [32m=[0m[37m===================[0m [1m50s[0m 6us/step
+[1m 761856/9406464[0m [32m=[0m[37m===================[0m [1m49s[0m 6us/step
+[1m 786432/9406464[0m [32m=[0m[37m===================[0m [1m48s[0m 6us/step
+[1m 802816/9406464[0m [32m=[0m[37m===================[0m [1m55s[0m 6us/step
+[1m 909312/9406464[0m [32m=[0m[37m===================[0m [1m49s[0m 6us/step
+[1m1032192/9406464[0m [32m==[0m[37m==================[0m [1m43s[0m 5us/step
+[1m1056768/9406464[0m [32m==[0m[37m==================[0m [1m45s[0m 5us/step
+[1m1081344/9406464[0m [32m==[0m[37m==================[0m [1m44s[0m 5us/step
+[1m1097728/9406464[0m [32m==[0m[37m==================[0m [1m43s[0m 5us/step
+[1m1114112/9406464[0m [32m==[0m[37m==================[0m [1m43s[0m 5us/step
+[1m1130496/9406464[0m [32m==[0m[37m==================[0m [1m43s[0m 5us/step
+[1m1163264/9406464[0m [32m==[0m[37m==================[0m [1m44s[0m 5us/step
+[1m1212416/9406464[0m [32m==[0m[37m==================[0m [1m42s[0m 5us/step
+[1m1245184/9406464[0m [32m==[0m[37m==================[0m [1m44s[0m 5us/step
+[1m1392640/9406464[0m [32m==[0m[37m==================[0m [1m39s[0m 5us/step
+[1m1425408/9406464[0m [32m===[0m[37m=================[0m [1m38s[0m 5us/step
+[1m1441792/9406464[0m [32m===[0m[37m=================[0m [1m39s[0m 5us/step
+[1m1474560/9406464[0m [32m===[0m[37m=================[0m [1m39s[0m 5us/step
+[1m1490944/9406464[0m [32m===[0m[37m=================[0m [1m39s[0m 5us/step
+[1m1523712/9406464[0m [32m===[0m[37m=================[0m [1m38s[0m 5us/step
+[1m1540096/9406464[0m [32m===[0m[37m=================[0m [1m39s[0m 5us/step
+[1m1572864/9406464[0m [32m===[0m[37m=================[0m [1m38s[0m 5us/step
+[1m1589248/9406464[0m [32m===[0m[37m=================[0m [1m38s[0m 5us/step
+[1m1622016/9406464[0m [32m===[0m[37m=================[0m [1m38s[0m 5us/step
+[1m1638400/9406464[0m [32m===[0m[37m=================[0m [1m38s[0m 5us/step
+[1m1654784/9406464[0m [32m===[0m[37m=================[0m [1m38s[0m 5us/step
+[1m1671168/9406464[0m [32m===[0m[37m=================[0m [1m38s[0m 5us/step
+[1m1687552/9406464[0m [32m===[0m[37m=================[0m [1m38s[0m 5us/step
+[1m1703936/9406464[0m [32m===[0m[37m=================[0m [1m39s[0m 5us/step
+[1m1736704/9406464[0m [32m===[0m[37m=================[0m [1m39s[0m 5us/step
+[1m1835008/9406464[0m [32m===[0m[37m=================[0m [1m37s[0m 5us/step
+[1m1851392/9406464[0m [32m===[0m[37m=================[0m [1m37s[0m 5us/step
+[1m1867776/9406464[0m [32m===[0m[37m=================[0m [1m39s[0m 5us/step
+[1m1900544/9406464[0m [32m====[0m[37m================[0m [1m38s[0m 5us/step
+[1m2015232/9406464[0m [32m====[0m[37m================[0m [1m36s[0m 5us/step
+[1m2031616/9406464[0m [32m====[0m[37m================[0m [1m36s[0m 5us/step
+[1m2048000/9406464[0m [32m====[0m[37m================[0m [1m35s[0m 5us/step
+[1m2064384/9406464[0m [32m====[0m[37m================[0m [1m35s[0m 5us/step
+[1m2097152/9406464[0m [32m====[0m[37m================[0m [1m35s[0m 5us/step
+[1m2129920/9406464[0m [32m====[0m[37m================[0m [1m35s[0m 5us/step
+[1m2146304/9406464[0m [32m====[0m[37m================[0m [1m35s[0m 5us/step
+[1m2162688/9406464[0m [32m====[0m[37m================[0m [1m35s[0m 5us/step
+[1m2195456/9406464[0m [32m====[0m[37m================[0m [1m34s[0m 5us/step
+[1m2211840/9406464[0m [32m====[0m[37m================[0m [1m35s[0m 5us/step
+[1m2228224/9406464[0m [32m====[0m[37m================[0m [1m37s[0m 5us/step
+[1m2342912/9406464[0m [32m====[0m[37m================[0m [1m35s[0m 5us/step
+[1m2359296/9406464[0m [32m=====[0m[37m===============[0m [1m35s[0m 5us/step
+[1m2375680/9406464[0m [32m=====[0m[37m===============[0m [1m35s[0m 5us/step
+[1m2392064/9406464[0m [32m=====[0m[37m===============[0m [1m35s[0m 5us/step
+[1m2408448/9406464[0m [32m=====[0m[37m===============[0m [1m37s[0m 5us/step
+[1m2424832/9406464[0m [32m=====[0m[37m===============[0m [1m37s[0m 5us/step
+[1m2441216/9406464[0m [32m=====[0m[37m===============[0m [1m36s[0m 5us/step
+[1m2506752/9406464[0m [32m=====[0m[37m===============[0m [1m36s[0m 5us/step
+[1m2523136/9406464[0m [32m=====[0m[37m===============[0m [1m36s[0m 5us/step
+[1m2539520/9406464[0m [32m=====[0m[37m===============[0m [1m36s[0m 5us/step
+[1m2555904/9406464[0m [32m=====[0m[37m===============[0m [1m36s[0m 5us/step
+[1m2572288/9406464[0m [32m=====[0m[37m===============[0m [1m36s[0m 5us/step
+[1m2588672/9406464[0m [32m=====[0m[37m===============[0m [1m36s[0m 5us/step
+[1m2605056/9406464[0m [32m=====[0m[37m===============[0m [1m36s[0m 5us/step
+[1m2621440/9406464[0m [32m=====[0m[37m===============[0m [1m36s[0m 5us/step
+[1m2637824/9406464[0m [32m=====[0m[37m===============[0m [1m36s[0m 5us/step
+[1m2654208/9406464[0m [32m=====[0m[37m===============[0m [1m36s[0m 5us/step
+[1m2686976/9406464[0m [32m=====[0m[37m===============[0m [1m35s[0m 5us/step
+[1m2703360/9406464[0m [32m=====[0m[37m===============[0m [1m35s[0m 5us/step
+[1m2719744/9406464[0m [32m=====[0m[37m===============[0m [1m35s[0m 5us/step
+[1m2736128/9406464[0m [32m=====[0m[37m===============[0m [1m35s[0m 5us/step
+[1m2752512/9406464[0m [32m=====[0m[37m===============[0m [1m35s[0m 5us/step
+[1m2768896/9406464[0m [32m=====[0m[37m===============[0m [1m35s[0m 5us/step
+[1m2801664/9406464[0m [32m=====[0m[37m===============[0m [1m34s[0m 5us/step
+[1m2834432/9406464[0m [32m======[0m[37m==============[0m [1m34s[0m 5us/step
+[1m2842624/9406464[0m [32m======[0m[37m==============[0m [1m34s[0m 5us/step
+[1m2867200/9406464[0m [32m======[0m[37m==============[0m [1m34s[0m 5us/step
+[1m2883584/9406464[0m [32m======[0m[37m==============[0m [1m33s[0m 5us/step
+[1m2899968/9406464[0m [32m======[0m[37m==============[0m [1m33s[0m 5us/step
+[1m2916352/9406464[0m [32m======[0m[37m==============[0m [1m33s[0m 5us/step
+[1m2940928/9406464[0m [32m======[0m[37m==============[0m [1m33s[0m 5us/step
+[1m2957312/9406464[0m [32m======[0m[37m==============[0m [1m33s[0m 5us/step
+[1m2973696/9406464[0m [32m======[0m[37m==============[0m [1m33s[0m 5us/step
+[1m2990080/9406464[0m [32m======[0m[37m==============[0m [1m33s[0m 5us/step
+[1m2998272/9406464[0m [32m======[0m[37m==============[0m [1m34s[0m 5us/step
+[1m3022848/9406464[0m [32m======[0m[37m==============[0m [1m33s[0m 5us/step
+[1m3153920/9406464[0m [32m======[0m[37m==============[0m [1m31s[0m 5us/step
+[1m3170304/9406464[0m [32m======[0m[37m==============[0m [1m31s[0m 5us/step
+[1m3186688/9406464[0m [32m======[0m[37m==============[0m [1m31s[0m 5us/step
+[1m3203072/9406464[0m [32m======[0m[37m==============[0m [1m31s[0m 5us/step
+[1m3227648/9406464[0m [32m======[0m[37m==============[0m [1m31s[0m 5us/step
+[1m3244032/9406464[0m [32m======[0m[37m==============[0m [1m31s[0m 5us/step
+[1m3252224/9406464[0m [32m======[0m[37m==============[0m [1m31s[0m 5us/step
+[1m3268608/9406464[0m [32m======[0m[37m==============[0m [1m31s[0m 5us/step
+[1m3284992/9406464[0m [32m======[0m[37m==============[0m [1m31s[0m 5us/step
+[1m3301376/9406464[0m [32m=======[0m[37m=============[0m [1m30s[0m 5us/step
+[1m3317760/9406464[0m [32m=======[0m[37m=============[0m [1m30s[0m 5us/step
+[1m3334144/9406464[0m [32m=======[0m[37m=============[0m [1m30s[0m 5us/step
+[1m3350528/9406464[0m [32m=======[0m[37m=============[0m [1m30s[0m 5us/step
+[1m3358720/9406464[0m [32m=======[0m[37m=============[0m [1m30s[0m 5us/step
+[1m3383296/9406464[0m [32m=======[0m[37m=============[0m [1m30s[0m 5us/step
+[1m3399680/9406464[0m [32m=======[0m[37m=============[0m [1m30s[0m 5us/step
+[1m3416064/9406464[0m [32m=======[0m[37m=============[0m [1m30s[0m 5us/step
+[1m3432448/9406464[0m [32m=======[0m[37m=============[0m [1m30s[0m 5us/step
+[1m3448832/9406464[0m [32m=======[0m[37m=============[0m [1m30s[0m 5us/step
+[1m3457024/9406464[0m [32m=======[0m[37m=============[0m [1m30s[0m 5us/step
+[1m3473408/9406464[0m [32m=======[0m[37m=============[0m [1m29s[0m 5us/step
+[1m3489792/9406464[0m [32m=======[0m[37m=============[0m [1m29s[0m 5us/step
+[1m3506176/9406464[0m [32m=======[0m[37m=============[0m [1m29s[0m 5us/step
+[1m3522560/9406464[0m [32m=======[0m[37m=============[0m [1m29s[0m 5us/step
+[1m3538944/9406464[0m [32m=======[0m[37m=============[0m [1m29s[0m 5us/step
+[1m3555328/9406464[0m [32m=======[0m[37m=============[0m [1m29s[0m 5us/step
+[1m3563520/9406464[0m [32m=======[0m[37m=============[0m [1m29s[0m 5us/step
+[1m3579904/9406464[0m [32m=======[0m[37m=============[0m [1m29s[0m 5us/step
+[1m3596288/9406464[0m [32m=======[0m[37m=============[0m [1m29s[0m 5us/step
+[1m3612672/9406464[0m [32m=======[0m[37m=============[0m [1m29s[0m 5us/step
+[1m3629056/9406464[0m [32m=======[0m[37m=============[0m [1m28s[0m 5us/step
+[1m3645440/9406464[0m [32m=======[0m[37m=============[0m [1m28s[0m 5us/step
+[1m3661824/9406464[0m [32m=======[0m[37m=============[0m [1m28s[0m 5us/step
+[1m3670016/9406464[0m [32m=======[0m[37m=============[0m [1m28s[0m 5us/step
+[1m3686400/9406464[0m [32m=======[0m[37m=============[0m [1m28s[0m 5us/step
+[1m3694592/9406464[0m [32m=======[0m[37m=============[0m [1m28s[0m 5us/step
+[1m3719168/9406464[0m [32m=======[0m[37m=============[0m [1m28s[0m 5us/step
+[1m3743744/9406464[0m [32m=======[0m[37m=============[0m [1m28s[0m 5us/step
+[1m3760128/9406464[0m [32m=======[0m[37m=============[0m [1m28s[0m 5us/step
+[1m3784704/9406464[0m [32m========[0m[37m============[0m [1m28s[0m 5us/step
+[1m3809280/9406464[0m [32m========[0m[37m============[0m [1m28s[0m 5us/step
+[1m3932160/9406464[0m [32m========[0m[37m============[0m [1m27s[0m 5us/step
+[1m3948544/9406464[0m [32m========[0m[37m============[0m [1m26s[0m 5us/step
+[1m3964928/9406464[0m [32m========[0m[37m============[0m [1m26s[0m 5us/step
+[1m3973120/9406464[0m [32m========[0m[37m============[0m [1m26s[0m 5us/step
+[1m3989504/9406464[0m [32m========[0m[37m============[0m [1m26s[0m 5us/step
+[1m4005888/9406464[0m [32m========[0m[37m============[0m [1m26s[0m 5us/step
+[1m4014080/9406464[0m [32m========[0m[37m============[0m [1m26s[0m 5us/step
+[1m4030464/9406464[0m [32m========[0m[37m============[0m [1m26s[0m 5us/step
+[1m4046848/9406464[0m [32m========[0m[37m============[0m [1m26s[0m 5us/step
+[1m4063232/9406464[0m [32m========[0m[37m============[0m [1m26s[0m 5us/step
+[1m4079616/9406464[0m [32m========[0m[37m============[0m [1m26s[0m 5us/step
+[1m4087808/9406464[0m [32m========[0m[37m============[0m [1m26s[0m 5us/step
+[1m4194304/9406464[0m [32m========[0m[37m============[0m [1m25s[0m 5us/step
+[1m4202496/9406464[0m [32m========[0m[37m============[0m [1m25s[0m 5us/step
+[1m4218880/9406464[0m [32m========[0m[37m============[0m [1m25s[0m 5us/step
+[1m4235264/9406464[0m [32m=========[0m[37m===========[0m [1m25s[0m 5us/step
+[1m4251648/9406464[0m [32m=========[0m[37m===========[0m [1m25s[0m 5us/step
+[1m4268032/9406464[0m [32m=========[0m[37m===========[0m [1m25s[0m 5us/step
+[1m4284416/9406464[0m [32m=========[0m[37m===========[0m [1m25s[0m 5us/step
+[1m4300800/9406464[0m [32m=========[0m[37m===========[0m [1m25s[0m 5us/step
+[1m4317184/9406464[0m [32m=========[0m[37m===========[0m [1m25s[0m 5us/step
+[1m4325376/9406464[0m [32m=========[0m[37m===========[0m [1m25s[0m 5us/step
+[1m4341760/9406464[0m [32m=========[0m[37m===========[0m [1m25s[0m 5us/step
+[1m4358144/9406464[0m [32m=========[0m[37m===========[0m [1m24s[0m 5us/step
+[1m4374528/9406464[0m [32m=========[0m[37m===========[0m [1m24s[0m 5us/step
+[1m4390912/9406464[0m [32m=========[0m[37m===========[0m [1m24s[0m 5us/step
+[1m4407296/9406464[0m [32m=========[0m[37m===========[0m [1m24s[0m 5us/step
+[1m4423680/9406464[0m [32m=========[0m[37m===========[0m [1m24s[0m 5us/step
+[1m4440064/9406464[0m [32m=========[0m[37m===========[0m [1m24s[0m 5us/step
+[1m4472832/9406464[0m [32m=========[0m[37m===========[0m [1m24s[0m 5us/step
+[1m4481024/9406464[0m [32m=========[0m[37m===========[0m [1m24s[0m 5us/step
+[1m4489216/9406464[0m [32m=========[0m[37m===========[0m [1m24s[0m 5us/step
+[1m4521984/9406464[0m [32m=========[0m[37m===========[0m [1m24s[0m 5us/step
+[1m4538368/9406464[0m [32m=========[0m[37m===========[0m [1m24s[0m 5us/step
+[1m4554752/9406464[0m [32m=========[0m[37m===========[0m [1m24s[0m 5us/step
+[1m4579328/9406464[0m [32m=========[0m[37m===========[0m [1m24s[0m 5us/step
+[1m4587520/9406464[0m [32m=========[0m[37m===========[0m [1m24s[0m 5us/step
+[1m4644864/9406464[0m [32m=========[0m[37m===========[0m [1m23s[0m 5us/step
+[1m4653056/9406464[0m [32m=========[0m[37m===========[0m [1m23s[0m 5us/step
+[1m4685824/9406464[0m [32m=========[0m[37m===========[0m [1m23s[0m 5us/step
+[1m4718592/9406464[0m [32m==========[0m[37m==========[0m [1m23s[0m 5us/step
+[1m4734976/9406464[0m [32m==========[0m[37m==========[0m [1m23s[0m 5us/step
+[1m4751360/9406464[0m [32m==========[0m[37m==========[0m [1m23s[0m 5us/step
+[1m4767744/9406464[0m [32m==========[0m[37m==========[0m [1m23s[0m 5us/step
+[1m4784128/9406464[0m [32m==========[0m[37m==========[0m [1m23s[0m 5us/step
+[1m4816896/9406464[0m [32m==========[0m[37m==========[0m [1m23s[0m 5us/step
+[1m4866048/9406464[0m [32m==========[0m[37m==========[0m [1m22s[0m 5us/step
+[1m4874240/9406464[0m [32m==========[0m[37m==========[0m [1m23s[0m 5us/step
+[1m4898816/9406464[0m [32m==========[0m[37m==========[0m [1m22s[0m 5us/step
+[1m4907008/9406464[0m [32m==========[0m[37m==========[0m [1m22s[0m 5us/step
+[1m4915200/9406464[0m [32m==========[0m[37m==========[0m [1m22s[0m 5us/step
+[1m4931584/9406464[0m [32m==========[0m[37m==========[0m [1m22s[0m 5us/step
+[1m4947968/9406464[0m [32m==========[0m[37m==========[0m [1m22s[0m 5us/step
+[1m4964352/9406464[0m [32m==========[0m[37m==========[0m [1m22s[0m 5us/step
+[1m4980736/9406464[0m [32m==========[0m[37m==========[0m [1m22s[0m 5us/step
+[1m5021696/9406464[0m [32m==========[0m[37m==========[0m [1m22s[0m 5us/step
+[1m5029888/9406464[0m [32m==========[0m[37m==========[0m [1m22s[0m 5us/step
+[1m5038080/9406464[0m [32m==========[0m[37m==========[0m [1m22s[0m 5us/step
+[1m5160960/9406464[0m [32m==========[0m[37m==========[0m [1m21s[0m 5us/step
+[1m5267456/9406464[0m [32m===========[0m[37m=========[0m [1m20s[0m 5us/step
+[1m5283840/9406464[0m [32m===========[0m[37m=========[0m [1m20s[0m 5us/step
+[1m5292032/9406464[0m [32m===========[0m[37m=========[0m [1m20s[0m 5us/step
+[1m5316608/9406464[0m [32m===========[0m[37m=========[0m [1m20s[0m 5us/step
+[1m5332992/9406464[0m [32m===========[0m[37m=========[0m [1m20s[0m 5us/step
+[1m5349376/9406464[0m [32m===========[0m[37m=========[0m [1m20s[0m 5us/step
+[1m5357568/9406464[0m [32m===========[0m[37m=========[0m [1m20s[0m 5us/step
+[1m5373952/9406464[0m [32m===========[0m[37m=========[0m [1m20s[0m 5us/step
+[1m5390336/9406464[0m [32m===========[0m[37m=========[0m [1m20s[0m 5us/step
+[1m5406720/9406464[0m [32m===========[0m[37m=========[0m [1m20s[0m 5us/step
+[1m5414912/9406464[0m [32m===========[0m[37m=========[0m [1m20s[0m 5us/step
+[1m5423104/9406464[0m [32m===========[0m[37m=========[0m [1m20s[0m 5us/step
+[1m5431296/9406464[0m [32m===========[0m[37m=========[0m [1m20s[0m 5us/step
+[1m5447680/9406464[0m [32m===========[0m[37m=========[0m [1m20s[0m 5us/step
+[1m5464064/9406464[0m [32m===========[0m[37m=========[0m [1m19s[0m 5us/step
+[1m5472256/9406464[0m [32m===========[0m[37m=========[0m [1m19s[0m 5us/step
+[1m5488640/9406464[0m [32m===========[0m[37m=========[0m [1m19s[0m 5us/step
+[1m5505024/9406464[0m [32m===========[0m[37m=========[0m [1m19s[0m 5us/step
+[1m5513216/9406464[0m [32m===========[0m[37m=========[0m [1m19s[0m 5us/step
+[1m5529600/9406464[0m [32m===========[0m[37m=========[0m [1m19s[0m 5us/step
+[1m5545984/9406464[0m [32m===========[0m[37m=========[0m [1m19s[0m 5us/step
+[1m5562368/9406464[0m [32m===========[0m[37m=========[0m [1m19s[0m 5us/step
+[1m5578752/9406464[0m [32m===========[0m[37m=========[0m [1m19s[0m 5us/step
+[1m5586944/9406464[0m [32m===========[0m[37m=========[0m [1m19s[0m 5us/step
+[1m5595136/9406464[0m [32m===========[0m[37m=========[0m [1m19s[0m 5us/step
+[1m5611520/9406464[0m [32m===========[0m[37m=========[0m [1m19s[0m 5us/step
+[1m5627904/9406464[0m [32m===========[0m[37m=========[0m [1m19s[0m 5us/step
+[1m5636096/9406464[0m [32m===========[0m[37m=========[0m [1m19s[0m 5us/step
+[1m5652480/9406464[0m [32m============[0m[37m========[0m [1m19s[0m 5us/step
+[1m5668864/9406464[0m [32m============[0m[37m========[0m [1m18s[0m 5us/step
+[1m5685248/9406464[0m [32m============[0m[37m========[0m [1m18s[0m 5us/step
+[1m5701632/9406464[0m [32m============[0m[37m========[0m [1m18s[0m 5us/step
+[1m5718016/9406464[0m [32m============[0m[37m========[0m [1m18s[0m 5us/step
+[1m5750784/9406464[0m [32m============[0m[37m========[0m [1m18s[0m 5us/step
+[1m5767168/9406464[0m [32m============[0m[37m========[0m [1m18s[0m 5us/step
+[1m5791744/9406464[0m [32m============[0m[37m========[0m [1m18s[0m 5us/step
+[1m5799936/9406464[0m [32m============[0m[37m========[0m [1m18s[0m 5us/step
+[1m5816320/9406464[0m [32m============[0m[37m========[0m [1m18s[0m 5us/step
+[1m5832704/9406464[0m [32m============[0m[37m========[0m [1m18s[0m 5us/step
+[1m5849088/9406464[0m [32m============[0m[37m========[0m [1m18s[0m 5us/step
+[1m5906432/9406464[0m [32m============[0m[37m========[0m [1m18s[0m 5us/step
+[1m5922816/9406464[0m [32m============[0m[37m========[0m [1m17s[0m 5us/step
+[1m5939200/9406464[0m [32m============[0m[37m========[0m [1m18s[0m 5us/step
+[1m5963776/9406464[0m [32m============[0m[37m========[0m [1m17s[0m 5us/step
+[1m5980160/9406464[0m [32m============[0m[37m========[0m [1m17s[0m 5us/step
+[1m5996544/9406464[0m [32m============[0m[37m========[0m [1m17s[0m 5us/step
+[1m6012928/9406464[0m [32m============[0m[37m========[0m [1m17s[0m 5us/step
+[1m6045696/9406464[0m [32m============[0m[37m========[0m [1m17s[0m 5us/step
+[1m6062080/9406464[0m [32m============[0m[37m========[0m [1m17s[0m 5us/step
+[1m6094848/9406464[0m [32m============[0m[37m========[0m [1m17s[0m 5us/step
+[1m6103040/9406464[0m [32m============[0m[37m========[0m [1m17s[0m 5us/step
+[1m6119424/9406464[0m [32m=============[0m[37m=======[0m [1m17s[0m 5us/step
+[1m6135808/9406464[0m [32m=============[0m[37m=======[0m [1m16s[0m 5us/step
+[1m6152192/9406464[0m [32m=============[0m[37m=======[0m [1m16s[0m 5us/step
+[1m6168576/9406464[0m [32m=============[0m[37m=======[0m [1m16s[0m 5us/step
+[1m6184960/9406464[0m [32m=============[0m[37m=======[0m [1m16s[0m 5us/step
+[1m6193152/9406464[0m [32m=============[0m[37m=======[0m [1m16s[0m 5us/step
+[1m6201344/9406464[0m [32m=============[0m[37m=======[0m [1m16s[0m 5us/step
+[1m6217728/9406464[0m [32m=============[0m[37m=======[0m [1m16s[0m 5us/step
+[1m6225920/9406464[0m [32m=============[0m[37m=======[0m [1m16s[0m 5us/step
+[1m6250496/9406464[0m [32m=============[0m[37m=======[0m [1m16s[0m 5us/step
+[1m6266880/9406464[0m [32m=============[0m[37m=======[0m [1m16s[0m 5us/step
+[1m6283264/9406464[0m [32m=============[0m[37m=======[0m [1m16s[0m 5us/step
+[1m6291456/9406464[0m [32m=============[0m[37m=======[0m [1m16s[0m 5us/step
+[1m6299648/9406464[0m [32m=============[0m[37m=======[0m [1m16s[0m 5us/step
+[1m6316032/9406464[0m [32m=============[0m[37m=======[0m [1m16s[0m 5us/step
+[1m6324224/9406464[0m [32m=============[0m[37m=======[0m [1m16s[0m 5us/step
+[1m6340608/9406464[0m [32m=============[0m[37m=======[0m [1m15s[0m 5us/step
+[1m6356992/9406464[0m [32m=============[0m[37m=======[0m [1m15s[0m 5us/step
+[1m6373376/9406464[0m [32m=============[0m[37m=======[0m [1m15s[0m 5us/step
+[1m6389760/9406464[0m [32m=============[0m[37m=======[0m [1m15s[0m 5us/step
+[1m6406144/9406464[0m [32m=============[0m[37m=======[0m [1m15s[0m 5us/step
+[1m6422528/9406464[0m [32m=============[0m[37m=======[0m [1m15s[0m 5us/step
+[1m6438912/9406464[0m [32m=============[0m[37m=======[0m [1m15s[0m 5us/step
+[1m6455296/9406464[0m [32m=============[0m[37m=======[0m [1m15s[0m 5us/step
+[1m6471680/9406464[0m [32m=============[0m[37m=======[0m [1m15s[0m 5us/step
+[1m6488064/9406464[0m [32m=============[0m[37m=======[0m [1m15s[0m 5us/step
+[1m6504448/9406464[0m [32m=============[0m[37m=======[0m [1m15s[0m 5us/step
+[1m6520832/9406464[0m [32m=============[0m[37m=======[0m [1m14s[0m 5us/step
+[1m6529024/9406464[0m [32m=============[0m[37m=======[0m [1m14s[0m 5us/step
+[1m6545408/9406464[0m [32m=============[0m[37m=======[0m [1m14s[0m 5us/step
+[1m6561792/9406464[0m [32m=============[0m[37m=======[0m [1m14s[0m 5us/step
+[1m6578176/9406464[0m [32m=============[0m[37m=======[0m [1m14s[0m 5us/step
+[1m6594560/9406464[0m [32m==============[0m[37m======[0m [1m14s[0m 5us/step
+[1m6602752/9406464[0m [32m==============[0m[37m======[0m [1m14s[0m 5us/step
+[1m6619136/9406464[0m [32m==============[0m[37m======[0m [1m14s[0m 5us/step
+[1m6635520/9406464[0m [32m==============[0m[37m======[0m [1m14s[0m 5us/step
+[1m6643712/9406464[0m [32m==============[0m[37m======[0m [1m14s[0m 5us/step
+[1m6750208/9406464[0m [32m==============[0m[37m======[0m [1m13s[0m 5us/step
+[1m6766592/9406464[0m [32m==============[0m[37m======[0m [1m13s[0m 5us/step
+[1m6782976/9406464[0m [32m==============[0m[37m======[0m [1m13s[0m 5us/step
+[1m6799360/9406464[0m [32m==============[0m[37m======[0m [1m13s[0m 5us/step
+[1m6815744/9406464[0m [32m==============[0m[37m======[0m [1m13s[0m 5us/step
+[1m6832128/9406464[0m [32m==============[0m[37m======[0m [1m13s[0m 5us/step
+[1m6848512/9406464[0m [32m==============[0m[37m======[0m [1m13s[0m 5us/step
+[1m6864896/9406464[0m [32m==============[0m[37m======[0m [1m13s[0m 5us/step
+[1m6881280/9406464[0m [32m==============[0m[37m======[0m [1m13s[0m 5us/step
+[1m6897664/9406464[0m [32m==============[0m[37m======[0m [1m12s[0m 5us/step
+[1m6914048/9406464[0m [32m==============[0m[37m======[0m [1m12s[0m 5us/step
+[1m6930432/9406464[0m [32m==============[0m[37m======[0m [1m12s[0m 5us/step
+[1m6946816/9406464[0m [32m==============[0m[37m======[0m [1m12s[0m 5us/step
+[1m6963200/9406464[0m [32m==============[0m[37m======[0m [1m12s[0m 5us/step
+[1m6979584/9406464[0m [32m==============[0m[37m======[0m [1m12s[0m 5us/step
+[1m6995968/9406464[0m [32m==============[0m[37m======[0m [1m12s[0m 5us/step
+[1m7012352/9406464[0m [32m==============[0m[37m======[0m [1m12s[0m 5us/step
+[1m7028736/9406464[0m [32m==============[0m[37m======[0m [1m12s[0m 5us/step
+[1m7045120/9406464[0m [32m==============[0m[37m======[0m [1m12s[0m 5us/step
+[1m7061504/9406464[0m [32m===============[0m[37m=====[0m [1m12s[0m 5us/step
+[1m7077888/9406464[0m [32m===============[0m[37m=====[0m [1m12s[0m 5us/step
+[1m7086080/9406464[0m [32m===============[0m[37m=====[0m [1m11s[0m 5us/step
+[1m7094272/9406464[0m [32m===============[0m[37m=====[0m [1m11s[0m 5us/step
+[1m7110656/9406464[0m [32m===============[0m[37m=====[0m [1m11s[0m 5us/step
+[1m7127040/9406464[0m [32m===============[0m[37m=====[0m [1m11s[0m 5us/step
+[1m7143424/9406464[0m [32m===============[0m[37m=====[0m [1m11s[0m 5us/step
+[1m7168000/9406464[0m [32m===============[0m[37m=====[0m [1m11s[0m 5us/step
+[1m7184384/9406464[0m [32m===============[0m[37m=====[0m [1m11s[0m 5us/step
+[1m7200768/9406464[0m [32m===============[0m[37m=====[0m [1m11s[0m 5us/step
+[1m7217152/9406464[0m [32m===============[0m[37m=====[0m [1m11s[0m 5us/step
+[1m7233536/9406464[0m [32m===============[0m[37m=====[0m [1m11s[0m 5us/step
+[1m7249920/9406464[0m [32m===============[0m[37m=====[0m [1m11s[0m 5us/step
+[1m7266304/9406464[0m [32m===============[0m[37m=====[0m [1m11s[0m 5us/step
+[1m7282688/9406464[0m [32m===============[0m[37m=====[0m [1m10s[0m 5us/step
+[1m7299072/9406464[0m [32m===============[0m[37m=====[0m [1m10s[0m 5us/step
+[1m7307264/9406464[0m [32m===============[0m[37m=====[0m [1m10s[0m 5us/step
+[1m7323648/9406464[0m [32m===============[0m[37m=====[0m [1m10s[0m 5us/step
+[1m7340032/9406464[0m [32m===============[0m[37m=====[0m [1m10s[0m 5us/step
+[1m7356416/9406464[0m [32m===============[0m[37m=====[0m [1m10s[0m 5us/step
+[1m7372800/9406464[0m [32m===============[0m[37m=====[0m [1m10s[0m 5us/step
+[1m7389184/9406464[0m [32m===============[0m[37m=====[0m [1m10s[0m 5us/step
+[1m7405568/9406464[0m [32m===============[0m[37m=====[0m [1m10s[0m 5us/step
+[1m7421952/9406464[0m [32m===============[0m[37m=====[0m [1m10s[0m 5us/step
+[1m7438336/9406464[0m [32m===============[0m[37m=====[0m [1m10s[0m 5us/step
+[1m7454720/9406464[0m [32m===============[0m[37m=====[0m [1m10s[0m 5us/step
+[1m7471104/9406464[0m [32m===============[0m[37m=====[0m [1m9s[0m 5us/step 
+[1m7479296/9406464[0m [32m===============[0m[37m=====[0m [1m9s[0m 5us/step
+[1m7512064/9406464[0m [32m===============[0m[37m=====[0m [1m9s[0m 5us/step
+[1m7520256/9406464[0m [32m===============[0m[37m=====[0m [1m9s[0m 5us/step
+[1m7528448/9406464[0m [32m================[0m[37m====[0m [1m9s[0m 5us/step
+[1m7553024/9406464[0m [32m================[0m[37m====[0m [1m9s[0m 5us/step
+[1m7569408/9406464[0m [32m================[0m[37m====[0m [1m9s[0m 5us/step
+[1m7585792/9406464[0m [32m================[0m[37m====[0m [1m9s[0m 5us/step
+[1m7602176/9406464[0m [32m================[0m[37m====[0m [1m9s[0m 5us/step
+[1m7610368/9406464[0m [32m================[0m[37m====[0m [1m9s[0m 5us/step
+[1m7626752/9406464[0m [32m================[0m[37m====[0m [1m9s[0m 5us/step
+[1m7643136/9406464[0m [32m================[0m[37m====[0m [1m9s[0m 5us/step
+[1m7651328/9406464[0m [32m================[0m[37m====[0m [1m9s[0m 5us/step
+[1m7667712/9406464[0m [32m================[0m[37m====[0m [1m9s[0m 5us/step
+[1m7684096/9406464[0m [32m================[0m[37m====[0m [1m8s[0m 5us/step
+[1m7700480/9406464[0m [32m================[0m[37m====[0m [1m8s[0m 5us/step
+[1m7716864/9406464[0m [32m================[0m[37m====[0m [1m8s[0m 5us/step
+[1m7733248/9406464[0m [32m================[0m[37m====[0m [1m8s[0m 5us/step
+[1m7749632/9406464[0m [32m================[0m[37m====[0m [1m8s[0m 5us/step
+[1m7766016/9406464[0m [32m================[0m[37m====[0m [1m8s[0m 5us/step
+[1m7782400/9406464[0m [32m================[0m[37m====[0m [1m8s[0m 5us/step
+[1m7798784/9406464[0m [32m================[0m[37m====[0m [1m8s[0m 5us/step
+[1m7815168/9406464[0m [32m================[0m[37m====[0m [1m8s[0m 5us/step
+[1m7831552/9406464[0m [32m================[0m[37m====[0m [1m8s[0m 5us/step
+[1m7847936/9406464[0m [32m================[0m[37m====[0m [1m8s[0m 5us/step
+[1m7864320/9406464[0m [32m================[0m[37m====[0m [1m8s[0m 5us/step
+[1m7880704/9406464[0m [32m================[0m[37m====[0m [1m7s[0m 5us/step
+[1m7897088/9406464[0m [32m================[0m[37m====[0m [1m7s[0m 5us/step
+[1m7913472/9406464[0m [32m================[0m[37m====[0m [1m7s[0m 5us/step
+[1m7929856/9406464[0m [32m================[0m[37m====[0m [1m7s[0m 5us/step
+[1m7946240/9406464[0m [32m================[0m[37m====[0m [1m7s[0m 5us/step
+[1m7962624/9406464[0m [32m================[0m[37m====[0m [1m7s[0m 5us/step
+[1m7979008/9406464[0m [32m================[0m[37m====[0m [1m7s[0m 5us/step
+[1m7995392/9406464[0m [32m================[0m[37m====[0m [1m7s[0m 5us/step
+[1m8003584/9406464[0m [32m=================[0m[37m===[0m [1m7s[0m 5us/step
+[1m8019968/9406464[0m [32m=================[0m[37m===[0m [1m7s[0m 5us/step
+[1m8036352/9406464[0m [32m=================[0m[37m===[0m [1m7s[0m 5us/step
+[1m8044544/9406464[0m [32m=================[0m[37m===[0m [1m7s[0m 5us/step
+[1m8052736/9406464[0m [32m=================[0m[37m===[0m [1m7s[0m 5us/step
+[1m8159232/9406464[0m [32m=================[0m[37m===[0m [1m6s[0m 5us/step
+[1m8175616/9406464[0m [32m=================[0m[37m===[0m [1m6s[0m 5us/step
+[1m8192000/9406464[0m [32m=================[0m[37m===[0m [1m6s[0m 5us/step
+[1m8208384/9406464[0m [32m=================[0m[37m===[0m [1m6s[0m 5us/step
+[1m8224768/9406464[0m [32m=================[0m[37m===[0m [1m6s[0m 5us/step
+[1m8241152/9406464[0m [32m=================[0m[37m===[0m [1m6s[0m 5us/step
+[1m8265728/9406464[0m [32m=================[0m[37m===[0m [1m5s[0m 5us/step
+[1m8282112/9406464[0m [32m=================[0m[37m===[0m [1m5s[0m 5us/step
+[1m8298496/9406464[0m [32m=================[0m[37m===[0m [1m5s[0m 5us/step
+[1m8314880/9406464[0m [32m=================[0m[37m===[0m [1m5s[0m 5us/step
+[1m8331264/9406464[0m [32m=================[0m[37m===[0m [1m5s[0m 5us/step
+[1m8347648/9406464[0m [32m=================[0m[37m===[0m [1m5s[0m 5us/step
+[1m8364032/9406464[0m [32m=================[0m[37m===[0m [1m5s[0m 5us/step
+[1m8380416/9406464[0m [32m=================[0m[37m===[0m [1m5s[0m 5us/step
+[1m8396800/9406464[0m [32m=================[0m[37m===[0m [1m5s[0m 5us/step
+[1m8404992/9406464[0m [32m=================[0m[37m===[0m [1m5s[0m 5us/step
+[1m8413184/9406464[0m [32m=================[0m[37m===[0m [1m5s[0m 5us/step
+[1m8511488/9406464[0m [32m==================[0m[37m==[0m [1m4s[0m 5us/step
+[1m8519680/9406464[0m [32m==================[0m[37m==[0m [1m4s[0m 5us/step
+[1m8536064/9406464[0m [32m==================[0m[37m==[0m [1m4s[0m 5us/step
+[1m8544256/9406464[0m [32m==================[0m[37m==[0m [1m4s[0m 5us/step
+[1m8560640/9406464[0m [32m==================[0m[37m==[0m [1m4s[0m 5us/step
+[1m8568832/9406464[0m [32m==================[0m[37m==[0m [1m4s[0m 5us/step
+[1m8585216/9406464[0m [32m==================[0m[37m==[0m [1m4s[0m 5us/step
+[1m8691712/9406464[0m [32m==================[0m[37m==[0m [1m3s[0m 5us/step
+[1m8699904/9406464[0m [32m==================[0m[37m==[0m [1m3s[0m 5us/step
+[1m8716288/9406464[0m [32m==================[0m[37m==[0m [1m3s[0m 5us/step
+[1m8732672/9406464[0m [32m==================[0m[37m==[0m [1m3s[0m 5us/step
+[1m8749056/9406464[0m [32m==================[0m[37m==[0m [1m3s[0m 5us/step
+[1m8765440/9406464[0m [32m==================[0m[37m==[0m [1m3s[0m 5us/step
+[1m8773632/9406464[0m [32m==================[0m[37m==[0m [1m3s[0m 5us/step
+[1m8790016/9406464[0m [32m==================[0m[37m==[0m [1m3s[0m 5us/step
+[1m8806400/9406464[0m [32m==================[0m[37m==[0m [1m3s[0m 5us/step
+[1m8822784/9406464[0m [32m==================[0m[37m==[0m [1m3s[0m 5us/step
+[1m8839168/9406464[0m [32m==================[0m[37m==[0m [1m2s[0m 5us/step
+[1m8855552/9406464[0m [32m==================[0m[37m==[0m [1m2s[0m 5us/step
+[1m8863744/9406464[0m [32m==================[0m[37m==[0m [1m2s[0m 5us/step
+[1m8921088/9406464[0m [32m==================[0m[37m==[0m [1m2s[0m 5us/step
+[1m8937472/9406464[0m [32m===================[0m[37m=[0m [1m2s[0m 5us/step
+[1m8945664/9406464[0m [32m===================[0m[37m=[0m [1m2s[0m 5us/step
+[1m9003008/9406464[0m [32m===================[0m[37m=[0m [1m2s[0m 5us/step
+[1m9019392/9406464[0m [32m===================[0m[37m=[0m [1m2s[0m 5us/step
+[1m9035776/9406464[0m [32m===================[0m[37m=[0m [1m1s[0m 5us/step
+[1m9043968/9406464[0m [32m===================[0m[37m=[0m [1m1s[0m 5us/step
+[1m9060352/9406464[0m [32m===================[0m[37m=[0m [1m1s[0m 5us/step
+[1m9068544/9406464[0m [32m===================[0m[37m=[0m [1m1s[0m 5us/step
+[1m9093120/9406464[0m [32m===================[0m[37m=[0m [1m1s[0m 5us/step
+[1m9166848/9406464[0m [32m===================[0m[37m=[0m [1m1s[0m 5us/step
+[1m9240576/9406464[0m [32m===================[0m[37m=[0m [1m0s[0m 5us/step
+[1m9256960/9406464[0m [32m===================[0m[37m=[0m [1m0s[0m 5us/step
+[1m9265152/9406464[0m [32m===================[0m[37m=[0m [1m0s[0m 5us/step
+[1m9322496/9406464[0m [32m===================[0m[37m=[0m [1m0s[0m 5us/step
+[1m9388032/9406464[0m [32m===================[0m[37m=[0m [1m0s[0m 5us/step
+[1m9396224/9406464[0m [32m===================[0m[37m=[0m [1m0s[0m 5us/step
+[1m9404416/9406464[0m [32m===================[0m[37m=[0m [1m0s[0m 5us/step
+[1m9406464/9406464[0m [32m====================[0m[37m[0m [1m52s[0m 5us/step
+Epoch 1/30
+35/35 - 16s - 469ms/step - accuracy: 0.5880 - loss: 0.9277 - val_accuracy: 0.7249 - val_loss: 0.6685
+Epoch 2/30
+35/35 - 8s - 227ms/step - accuracy: 0.7361 - loss: 0.5830 - val_accuracy: 0.7472 - val_loss: 0.6346
+Epoch 3/30
+35/35 - 8s - 222ms/step - accuracy: 0.7720 - loss: 0.4738 - val_accuracy: 0.7584 - val_loss: 0.6160
+Epoch 4/30
+35/35 - 8s - 218ms/step - accuracy: 0.7747 - loss: 0.4639 - val_accuracy: 0.7546 - val_loss: 0.6249
+Epoch 5/30
+35/35 - 8s - 242ms/step - accuracy: 0.8034 - loss: 0.4123 - val_accuracy: 0.7918 - val_loss: 0.5844
+Epoch 6/30
+35/35 - 8s - 216ms/step - accuracy: 0.8124 - loss: 0.3994 - val_accuracy: 0.7621 - val_loss: 0.5869
+Epoch 7/30
+35/35 - 8s - 228ms/step - accuracy: 0.8205 - loss: 0.3779 - val_accuracy: 0.7732 - val_loss: 0.5517
+Epoch 8/30
+35/35 - 8s - 225ms/step - accuracy: 0.8474 - loss: 0.3262 - val_accuracy: 0.7844 - val_loss: 0.5466
+Epoch 9/30
+35/35 - 8s - 224ms/step - accuracy: 0.8160 - loss: 0.3731 - val_accuracy: 0.7807 - val_loss: 0.5373
+Epoch 10/30
+35/35 - 8s - 227ms/step - accuracy: 0.8312 - loss: 0.3428 - val_accuracy: 0.7918 - val_loss: 0.5109
+Epoch 11/30
+35/35 - 8s - 222ms/step - accuracy: 0.8402 - loss: 0.3386 - val_accuracy: 0.7955 - val_loss: 0.5349
+Epoch 12/30
+35/35 - 8s - 229ms/step - accuracy: 0.8411 - loss: 0.3363 - val_accuracy: 0.7844 - val_loss: 0.5822
+Epoch 13/30
+35/35 - 8s - 220ms/step - accuracy: 0.8546 - loss: 0.3199 - val_accuracy: 0.8030 - val_loss: 0.5130
+Epoch 14/30
+35/35 - 8s - 227ms/step - accuracy: 0.8627 - loss: 0.2869 - val_accuracy: 0.7770 - val_loss: 0.5262
+Epoch 15/30
+35/35 - 9s - 250ms/step - accuracy: 0.8680 - loss: 0.2811 - val_accuracy: 0.7881 - val_loss: 0.5001
+Epoch 16/30
+35/35 - 8s - 218ms/step - accuracy: 0.8752 - loss: 0.2725 - val_accuracy: 0.8141 - val_loss: 0.5094
+Epoch 17/30
+35/35 - 8s - 224ms/step - accuracy: 0.8618 - loss: 0.2867 - val_accuracy: 0.7993 - val_loss: 0.5021
+Epoch 18/30
+35/35 - 8s - 238ms/step - accuracy: 0.8609 - loss: 0.2938 - val_accuracy: 0.8067 - val_loss: 0.5053
+Epoch 19/30
+35/35 - 8s - 219ms/step - accuracy: 0.8752 - loss: 0.2801 - val_accuracy: 0.8141 - val_loss: 0.5324
+Epoch 20/30
+35/35 - 8s - 227ms/step - accuracy: 0.8573 - loss: 0.2940 - val_accuracy: 0.8141 - val_loss: 0.5292
+Epoch 21/30
+35/35 - 8s - 225ms/step - accuracy: 0.8725 - loss: 0.2529 - val_accuracy: 0.8104 - val_loss: 0.5267
+
+MobileNetV2 transfer (comparison): accuracy 0.788, macro F1 0.789
+              precision    recall  f1-score   support
+
+      normal       0.74      0.86      0.79        29
+     pothole       0.76      0.77      0.76       117
+     damaged       0.83      0.79      0.81       128
+
+    accuracy                           0.79       274
+   macro avg       0.78      0.81      0.79       274
+weighted avg       0.79      0.79      0.79       274
+
+Exported RoadNet for the app: C:\Users\wusqa\Documents\arasaka-website\pakistan-maps\js\cv-model.js (1550 KB)

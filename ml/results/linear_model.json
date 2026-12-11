@@ -1,0 +1,43 @@
+{
+ "features": [
+  "route_km",
+  "log_route_km",
+  "straight_km",
+  "detour",
+  "turns",
+  "turns_per_km",
+  "roundabouts",
+  "is_car",
+  "car_km",
+  "foot_km",
+  "car_turns",
+  "city_isb",
+  "city_lhr",
+  "city_khi",
+  "city_pew",
+  "city_mux",
+  "city_fsd",
+  "city_qta"
+ ],
+ "coef": [
+  4.748421,
+  1.126612,
+  -0.071017,
+  0.078698,
+  -0.00888,
+  0.000347,
+  -0.247445,
+  0.540869,
+  -3.749744,
+  8.498165,
+  0.277732,
+  -0.635857,
+  -1.159487,
+  -0.896169,
+  0.81812,
+  -0.302215,
+  -0.339965,
+  -0.875019
+ ],
+ "intercept": -0.686549
+}

@@ -1,0 +1,776 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T00:00:00Z",
+  "title": "Design System: Sabz",
+  "extensions": {
+    "colorMeta": {
+      "sabz": {
+        "role": "primary",
+        "displayName": "Sabz",
+        "canonical": "#00703c",
+        "tonalRamp": [
+          "#001c0f",
+          "#00321b",
+          "#004e2a",
+          "#00703c",
+          "#40946d",
+          "#80b89e",
+          "#bfdbce",
+          "#e6f1ec"
+        ]
+      },
+      "sabz-deep": {
+        "role": "primary",
+        "displayName": "Sabz Deep",
+        "canonical": "#01411c",
+        "tonalRamp": [
+          "#001007",
+          "#001d0d",
+          "#012e14",
+          "#01411c",
+          "#407055",
+          "#80a08e",
+          "#c0d0c6",
+          "#e6ece8"
+        ]
+      },
+      "navy-ink": {
+        "role": "neutral",
+        "displayName": "Navy Ink",
+        "canonical": "#0e1f3f",
+        "tonalRamp": [
+          "#040810",
+          "#060e1c",
+          "#0a162c",
+          "#0e1f3f",
+          "#4a576f",
+          "#868f9f",
+          "#c3c7cf",
+          "#e7e9ec"
+        ]
+      },
+      "navy-mid": {
+        "role": "neutral",
+        "displayName": "Navy Mid",
+        "canonical": "#2f4063",
+        "tonalRamp": [
+          "#0c1019",
+          "#151d2d",
+          "#212d45",
+          "#2f4063",
+          "#63708a",
+          "#97a0b1",
+          "#cbcfd8",
+          "#eaecef"
+        ]
+      },
+      "navy-secondary": {
+        "role": "neutral",
+        "displayName": "Navy Secondary",
+        "canonical": "#4b5a76",
+        "tonalRamp": [
+          "#13161e",
+          "#222835",
+          "#343f53",
+          "#4b5a76",
+          "#788398",
+          "#a5acba",
+          "#d2d6dd",
+          "#edeef1"
+        ]
+      },
+      "signal-red": {
+        "role": "secondary",
+        "displayName": "Signal Red",
+        "canonical": "#c8102e",
+        "tonalRamp": [
+          "#32040c",
+          "#5a0715",
+          "#8c0b20",
+          "#c8102e",
+          "#d64c62",
+          "#e48896",
+          "#f1c3cb",
+          "#fae7ea"
+        ]
+      },
+      "signal-red-deep": {
+        "role": "secondary",
+        "displayName": "Signal Red Deep",
+        "canonical": "#9c0c23",
+        "tonalRamp": [
+          "#270309",
+          "#460510",
+          "#6d0818",
+          "#9c0c23",
+          "#b5495a",
+          "#ce8691",
+          "#e6c2c8",
+          "#f5e7e9"
+        ]
+      },
+      "signal-yellow": {
+        "role": "tertiary",
+        "displayName": "Signal Yellow",
+        "canonical": "#f5b800",
+        "tonalRamp": [
+          "#3d2e00",
+          "#6e5300",
+          "#ac8100",
+          "#f5b800",
+          "#f8ca40",
+          "#fadc80",
+          "#fcedbf",
+          "#fef8e6"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "#f5f8f4",
+        "tonalRamp": [
+          "#3d3e3d",
+          "#6e706e",
+          "#acaeab",
+          "#f5f8f4",
+          "#f8faf7",
+          "#fafcfa",
+          "#fcfdfc",
+          "#fefefe"
+        ]
+      },
+      "ground-raised": {
+        "role": "neutral",
+        "displayName": "Ground Raised",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#404040",
+          "#737373",
+          "#b2b2b2",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "ground-sunken": {
+        "role": "neutral",
+        "displayName": "Ground Sunken",
+        "canonical": "#e3ebe4",
+        "tonalRamp": [
+          "#393b39",
+          "#666a67",
+          "#9fa4a0",
+          "#e3ebe4",
+          "#eaf0eb",
+          "#f1f5f2",
+          "#f8faf8",
+          "#fcfdfc"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#b9c6cf",
+        "tonalRamp": [
+          "#2e3234",
+          "#53595d",
+          "#828b91",
+          "#b9c6cf",
+          "#cad4db",
+          "#dce2e7",
+          "#eef1f3",
+          "#f8f9fa"
+        ]
+      },
+      "rule-soft": {
+        "role": "neutral",
+        "displayName": "Soft Rule",
+        "canonical": "#d9e1e4",
+        "tonalRamp": [
+          "#363839",
+          "#626567",
+          "#989ea0",
+          "#d9e1e4",
+          "#e2e8eb",
+          "#ecf0f2",
+          "#f6f8f8",
+          "#fbfcfc"
+        ]
+      },
+      "route-alt": {
+        "role": "neutral",
+        "displayName": "Route Alternative",
+        "canonical": "#7d8ba3",
+        "tonalRamp": [
+          "#1f2329",
+          "#383f49",
+          "#586172",
+          "#7d8ba3",
+          "#9ea8ba",
+          "#bec5d1",
+          "#dee2e8",
+          "#f2f3f6"
+        ]
+      },
+      "traffic-free": {
+        "role": "tertiary",
+        "displayName": "Traffic Free",
+        "canonical": "#1f9d55",
+        "tonalRamp": [
+          "#082715",
+          "#0e4726",
+          "#166e3c",
+          "#1f9d55",
+          "#57b680",
+          "#8fceaa",
+          "#c7e6d4",
+          "#e9f5ee"
+        ]
+      },
+      "status-live": {
+        "role": "tertiary",
+        "displayName": "Status Live",
+        "canonical": "#6fe39b",
+        "tonalRamp": [
+          "#1c3927",
+          "#326646",
+          "#4e9f6c",
+          "#6fe39b",
+          "#93eab4",
+          "#b7f1cd",
+          "#dbf8e6",
+          "#f1fcf5"
+        ]
+      },
+      "night-ground": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "canonical": "#0c1628",
+        "tonalRamp": [
+          "#03060a",
+          "#050a12",
+          "#080f1c",
+          "#0c1628",
+          "#49505e",
+          "#868a94",
+          "#c2c5c9",
+          "#e7e8ea"
+        ]
+      },
+      "night-raised": {
+        "role": "neutral",
+        "displayName": "Night Raised",
+        "canonical": "#14223b",
+        "tonalRamp": [
+          "#05080f",
+          "#090f1b",
+          "#0e1829",
+          "#14223b",
+          "#4f596c",
+          "#8a909d",
+          "#c4c8ce",
+          "#e8e9eb"
+        ]
+      },
+      "night-sunken": {
+        "role": "neutral",
+        "displayName": "Night Sunken",
+        "canonical": "#070f1c",
+        "tonalRamp": [
+          "#020407",
+          "#03070d",
+          "#050a14",
+          "#070f1c",
+          "#454b55",
+          "#83878e",
+          "#c1c3c6",
+          "#e6e7e8"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#eef3f8",
+        "tonalRamp": [
+          "#3c3d3e",
+          "#6b6d70",
+          "#a7aaae",
+          "#eef3f8",
+          "#f2f6fa",
+          "#f6f9fc",
+          "#fbfcfd",
+          "#fdfefe"
+        ]
+      },
+      "night-mid": {
+        "role": "neutral",
+        "displayName": "Night Mid",
+        "canonical": "#c3cde0",
+        "tonalRamp": [
+          "#313338",
+          "#585c65",
+          "#88909d",
+          "#c3cde0",
+          "#d2dae8",
+          "#e1e6f0",
+          "#f0f2f7",
+          "#f9fafc"
+        ]
+      },
+      "night-secondary": {
+        "role": "neutral",
+        "displayName": "Night Secondary",
+        "canonical": "#9aa9c2",
+        "tonalRamp": [
+          "#262a30",
+          "#454c57",
+          "#6c7688",
+          "#9aa9c2",
+          "#b3bed1",
+          "#ccd4e0",
+          "#e6eaf0",
+          "#f5f6f9"
+        ]
+      },
+      "night-line": {
+        "role": "neutral",
+        "displayName": "Night Line",
+        "canonical": "#4a6088",
+        "tonalRamp": [
+          "#121822",
+          "#212b3d",
+          "#34435f",
+          "#4a6088",
+          "#7788a6",
+          "#a4b0c4",
+          "#d2d7e1",
+          "#edeff3"
+        ]
+      },
+      "night-rule": {
+        "role": "neutral",
+        "displayName": "Night Rule",
+        "canonical": "#2e4062",
+        "tonalRamp": [
+          "#0c1018",
+          "#151d2c",
+          "#202d45",
+          "#2e4062",
+          "#627089",
+          "#96a0b0",
+          "#cbcfd8",
+          "#eaecef"
+        ]
+      },
+      "night-rule-soft": {
+        "role": "neutral",
+        "displayName": "Night Rule Soft",
+        "canonical": "#1f2e48",
+        "tonalRamp": [
+          "#080c12",
+          "#0e1520",
+          "#162032",
+          "#1f2e48",
+          "#576276",
+          "#8f96a4",
+          "#c7cbd1",
+          "#e9eaed"
+        ]
+      },
+      "night-sabz": {
+        "role": "neutral",
+        "displayName": "Night Sabz",
+        "canonical": "#3ccf7f",
+        "tonalRamp": [
+          "#0f3420",
+          "#1b5d39",
+          "#2a9159",
+          "#3ccf7f",
+          "#6ddb9f",
+          "#9ee7bf",
+          "#cef3df",
+          "#ecfaf2"
+        ]
+      },
+      "night-sabz-light": {
+        "role": "neutral",
+        "displayName": "Night Sabz Light",
+        "canonical": "#6be09f",
+        "tonalRamp": [
+          "#1b3828",
+          "#306548",
+          "#4b9d6f",
+          "#6be09f",
+          "#90e8b7",
+          "#b5f0cf",
+          "#daf7e7",
+          "#f0fcf5"
+        ]
+      },
+      "night-red": {
+        "role": "neutral",
+        "displayName": "Night Red",
+        "canonical": "#ff5d6c",
+        "tonalRamp": [
+          "#40171b",
+          "#732a31",
+          "#b2414c",
+          "#ff5d6c",
+          "#ff8691",
+          "#ffaeb6",
+          "#ffd6da",
+          "#ffeff0"
+        ]
+      },
+      "night-red-light": {
+        "role": "neutral",
+        "displayName": "Night Red Light",
+        "canonical": "#ff8792",
+        "tonalRamp": [
+          "#402224",
+          "#733d42",
+          "#b25e66",
+          "#ff8792",
+          "#ffa5ad",
+          "#ffc3c8",
+          "#ffe1e4",
+          "#fff3f4"
+        ]
+      },
+      "night-yellow": {
+        "role": "neutral",
+        "displayName": "Night Yellow",
+        "canonical": "#ffc933",
+        "tonalRamp": [
+          "#40320d",
+          "#735a17",
+          "#b28d24",
+          "#ffc933",
+          "#ffd666",
+          "#ffe499",
+          "#fff2cc",
+          "#fffaeb"
+        ]
+      },
+      "night-mast": {
+        "role": "neutral",
+        "displayName": "Night Mast",
+        "canonical": "#06301a",
+        "tonalRamp": [
+          "#020c06",
+          "#03160c",
+          "#042212",
+          "#06301a",
+          "#446453",
+          "#82988c",
+          "#c1cbc6",
+          "#e6eae8"
+        ]
+      },
+      "night-on-sabz": {
+        "role": "neutral",
+        "displayName": "Night On Sabz",
+        "canonical": "#04170c",
+        "tonalRamp": [
+          "#010603",
+          "#020a05",
+          "#031008",
+          "#04170c",
+          "#435149",
+          "#828b86",
+          "#c0c5c2",
+          "#e6e8e7"
+        ]
+      },
+      "night-on-red": {
+        "role": "neutral",
+        "displayName": "Night On Red",
+        "canonical": "#1a0306",
+        "tonalRamp": [
+          "#060102",
+          "#0c0103",
+          "#120204",
+          "#1a0306",
+          "#534244",
+          "#8c8182",
+          "#c6c0c1",
+          "#e8e6e6"
+        ]
+      },
+      "night-route-casing": {
+        "role": "neutral",
+        "displayName": "Night Route Casing",
+        "canonical": "#f4f7fb",
+        "tonalRamp": [
+          "#3d3e3f",
+          "#6e6f71",
+          "#abadb0",
+          "#f4f7fb",
+          "#f7f9fc",
+          "#fafbfd",
+          "#fcfdfe",
+          "#fefeff"
+        ]
+      },
+      "mast-ink-2": {
+        "role": "neutral",
+        "displayName": "Mast Ink 2",
+        "canonical": "#cfe6d6",
+        "tonalRamp": [
+          "#343a36",
+          "#5d6760",
+          "#91a196",
+          "#cfe6d6",
+          "#dbece0",
+          "#e7f2ea",
+          "#f3f9f5",
+          "#fafcfb"
+        ]
+      },
+      "night-mast-ink-2": {
+        "role": "neutral",
+        "displayName": "Night Mast Ink 2",
+        "canonical": "#b5d8c2",
+        "tonalRamp": [
+          "#2d3630",
+          "#516157",
+          "#7f9788",
+          "#b5d8c2",
+          "#c8e2d1",
+          "#daece0",
+          "#ecf5f0",
+          "#f8fbf9"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline-urdu": {
+        "displayName": "Urdu Headline",
+        "purpose": "The turn instruction in the navigation headline band; Nastaliq, balanced wrap."
+      },
+      "headline-deck": {
+        "displayName": "English Deck",
+        "purpose": "English line beneath the Urdu headline, under a hairline rule."
+      },
+      "display-figure": {
+        "displayName": "Display Figure",
+        "purpose": "Distance to the next turn in the headline arrow column."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Travel times in the mode comparison."
+      },
+      "masthead-urdu": {
+        "displayName": "Masthead (Urdu)",
+        "purpose": "Urdu wordmark in the masthead."
+      },
+      "masthead-latin": {
+        "displayName": "Masthead (Latin)",
+        "purpose": "English wordmark in the masthead; hidden on phones."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Panel copy with tabular figures."
+      },
+      "body-urdu": {
+        "displayName": "Urdu Body",
+        "purpose": "Urdu panel copy; Franklin first so Latin names and digits stay Latin."
+      },
+      "section-head": {
+        "displayName": "Section Head",
+        "purpose": "Heading of a result block over a 1px Ink rule; uncased in Urdu."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Metadata, hints and distances in Secondary Ink; 15px in Urdu."
+      }
+    },
+    "shadows": [
+      {
+        "name": "marker",
+        "value": "0 2px 6px rgba(22, 21, 20, .35)",
+        "purpose": "Start and destination pins only."
+      },
+      {
+        "name": "position-halo",
+        "value": "0 0 0 6px rgba(179, 18, 31, .18), 0 2px 6px rgba(22, 21, 20, .3)",
+        "purpose": "Live location dot."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.23, 1, .32, 1)",
+        "purpose": "Default for state changes, banners, results, press feedback and the headline reveal."
+      },
+      {
+        "name": "ease-drawer",
+        "value": "cubic-bezier(.32, .72, 0, 1)",
+        "purpose": "Phone bottom-sheet height (400ms)."
+      },
+      {
+        "name": "set-headline",
+        "value": "clip-path inset(0 0 100% 0) to inset(0) 300ms ease-out",
+        "purpose": "Headline band sets in top-down when navigation starts; fade under reduced motion."
+      },
+      {
+        "name": "turn-reset",
+        "value": "WAAPI opacity 0, translateY(6px), clip inset(0 0 100% 0) to rest, 240ms ease-out",
+        "purpose": "Each new turn re-sets the headline text; opacity only under reduced motion."
+      },
+      {
+        "name": "press",
+        "value": "scale(.97), 160ms ease-out",
+        "purpose": "Active state on buttons, tools, swap and language switch."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "820px"
+      },
+      {
+        "name": "narrow",
+        "value": "380px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Red, square; the one primary action on a surface (Find route, Start navigation).",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Start navigation</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid #161514; border-radius: 0; background: transparent; color: #161514; font: 600 13.5px/1 'Libre Franklin', Arial, sans-serif; cursor: pointer; transition: background-color .15s, color .15s, transform .16s cubic-bezier(.23, 1, .32, 1); } .ds-btn-primary { background: #b3121f; border-color: #b3121f; color: #fff; } .ds-btn-primary:hover { background: #8f0e18; border-color: #8f0e18; } .ds-btn:focus-visible { outline: 2px solid #b3121f; outline-offset: 2px; } .ds-btn:active { transform: scale(.97); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Default button: Ink border on newsprint; hover inverts to Ink.",
+      "html": "<button class=\"ds-btn-outline\">Save route</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border: 1px solid #161514; border-radius: 0; background: transparent; color: #161514; font: 600 13.5px/1 'Libre Franklin', Arial, sans-serif; cursor: pointer; transition: background-color .15s, color .15s, transform .16s cubic-bezier(.23, 1, .32, 1); } .ds-btn-outline:hover { background: #161514; color: #ebeceb; } .ds-btn-outline:focus-visible { outline: 2px solid #b3121f; outline-offset: 2px; } .ds-btn-outline:active { transform: scale(.97); }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "nav",
+      "refersTo": "segment-on",
+      "description": "Online/Offline and mode switch; selected segment is solid Ink.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button role=\"radio\" aria-checked=\"true\">Online</button><button role=\"radio\" aria-checked=\"false\">Offline</button></div>",
+      "css": ".ds-seg { display: inline-flex; border: 1px solid #161514; background: #ebeceb; } .ds-seg button { border: 0; background: transparent; color: #161514; height: 32px; padding: 0 14px; font: 500 13px/1 'Libre Franklin', Arial, sans-serif; cursor: pointer; } .ds-seg button + button { border-inline-start: 1px solid #161514; } .ds-seg button:hover { background: #dfe0df; } .ds-seg button[aria-checked=\"true\"] { background: #161514; color: #ebeceb; } .ds-seg button:focus-visible { outline: 2px solid #b3121f; outline-offset: 2px; }"
+    },
+    {
+      "name": "Place Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Start/destination input with a leading point marker.",
+      "html": "<label class=\"ds-field\"><i class=\"ds-dot\"></i><input placeholder=\"Destination\"></label>",
+      "css": ".ds-field { display: flex; align-items: center; border: 1px solid #161514; background: #f6f7f6; width: 320px; } .ds-field:focus-within { outline: 2px solid #b3121f; outline-offset: -1px; } .ds-dot { width: 10px; height: 10px; border-radius: 50%; background: #b3121f; margin: 0 4px 0 12px; flex: none; } .ds-field input { flex: 1; height: 44px; border: 0; background: transparent; outline: none; padding: 0 12px 0 8px; font: 400 14.5px 'Libre Franklin', Arial, sans-serif; color: #161514; } .ds-field input::placeholder { color: #5d5a52; }"
+    },
+    {
+      "name": "Mode Comparison",
+      "kind": "custom",
+      "refersTo": "title",
+      "description": "Three ruled cells comparing walking, motorcycle and car; the chosen time turns red.",
+      "html": "<div class=\"ds-cmp\"><button class=\"ds-cmp-cell\"><span>Walk</span><strong>2 h 10</strong><small>9.8 km</small></button><button class=\"ds-cmp-cell on\"><span>Motorcycle</span><strong>24 min</strong><small>10.4 km</small></button><button class=\"ds-cmp-cell\"><span>Car</span><strong>31 min</strong><small>10.4 km</small></button></div>",
+      "css": ".ds-cmp { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid #161514; background: #ebeceb; font-family: 'Libre Franklin', Arial, sans-serif; color: #161514; } .ds-cmp-cell { border: 0; background: none; text-align: start; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px; cursor: pointer; color: inherit; } .ds-cmp-cell + .ds-cmp-cell { border-inline-start: 1px solid #c4c6c4; } .ds-cmp-cell:hover { background: #dfe0df; } .ds-cmp-cell span { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: #5d5a52; } .ds-cmp-cell strong { font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; } .ds-cmp-cell small { font-size: 12.5px; color: #5d5a52; } .ds-cmp-cell.on strong { color: #b3121f; } .ds-cmp-cell.on span { color: #161514; font-weight: 700; } .ds-cmp-cell:focus-visible { outline: 2px solid #b3121f; outline-offset: 2px; }"
+    },
+    {
+      "name": "Headline Band",
+      "kind": "custom",
+      "refersTo": "headline-band",
+      "description": "The next turn as the day's headline: arrow and distance column, Nastaliq headline, English deck.",
+      "html": "<div class=\"ds-headline\"><div class=\"ds-hl-col\"><svg viewBox=\"0 0 24 24\" width=\"52\" height=\"52\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 20V10a4 4 0 0 1 4-4h6\"/><path d=\"M15 2l4 4-4 4\"/></svg><b>350 m</b></div><div class=\"ds-hl-text\"><p class=\"ds-hl-ur\" lang=\"ur\" dir=\"rtl\">دائیں مڑیں، شاہراہِ فیصل پر</p><p class=\"ds-hl-en\">Turn right onto Shahrah-e-Faisal</p></div></div>",
+      "css": ".ds-headline { display: grid; grid-template-columns: 128px 1fr; background: #ebeceb; color: #161514; border: 1px solid #161514; border-top: 4px double #161514; animation: ds-set .3s cubic-bezier(.23, 1, .32, 1); } @keyframes ds-set { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } } .ds-hl-col { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 12px; border-inline-end: 1px solid #161514; } .ds-hl-col b { font: 800 26px 'Libre Franklin', Arial, sans-serif; letter-spacing: -.03em; } .ds-hl-text { padding: 6px 24px 12px; } .ds-hl-ur { margin: 0; font: 700 30px/1.95 'Noto Nastaliq Urdu', serif; text-align: start; } .ds-hl-en { margin: 0; font: 700 18px/1.3 'Libre Franklin', Arial, sans-serif; letter-spacing: -.01em; border-top: 1px solid #c4c6c4; padding-top: 8px; } @media (prefers-reduced-motion: reduce) { .ds-headline { animation: none; } }"
+    },
+    {
+      "name": "Navigation Footer",
+      "kind": "custom",
+      "refersTo": "nav-footer",
+      "description": "Ink strip with remaining distance, time and arrival, and the red End.",
+      "html": "<div class=\"ds-navfoot\"><span>8.2 km · 19 min · 14:42</span><button class=\"ds-end\">End</button></div>",
+      "css": ".ds-navfoot { display: flex; align-items: center; gap: 12px; background: #161514; color: #ebeceb; padding: 10px 10px 10px 20px; } .ds-navfoot span { flex: 1; font: 700 18px 'Libre Franklin', Arial, sans-serif; } .ds-end { height: 44px; padding: 0 22px; border: 1px solid #b3121f; border-radius: 0; background: #b3121f; color: #fff; font: 600 13.5px 'Libre Franklin', Arial, sans-serif; cursor: pointer; transition: transform .16s cubic-bezier(.23, 1, .32, 1); } .ds-end:focus-visible { outline: 2px solid #ebeceb; outline-offset: 2px; } .ds-end:active { transform: scale(.97); }"
+    },
+    {
+      "name": "Masthead",
+      "kind": "nav",
+      "refersTo": "masthead",
+      "description": "Bilingual wordmark over a 3px double Ink rule.",
+      "html": "<header class=\"ds-mast\"><span class=\"ds-mast-ur\" lang=\"ur\" dir=\"rtl\">ہائبرڈ پاکستان میپس</span><strong class=\"ds-mast-en\">Hybrid Pakistan Maps</strong><span class=\"ds-mast-tag\">Offline + online navigation</span></header>",
+      "css": ".ds-mast { height: 60px; display: flex; align-items: center; gap: 12px; padding: 0 24px; background: #ebeceb; color: #161514; border-bottom: 3px double #161514; } .ds-mast-ur { font: 700 22px/44px 'Noto Nastaliq Urdu', serif; } .ds-mast-en { font: 800 17px 'Libre Franklin', Arial, sans-serif; letter-spacing: -.015em; } .ds-mast-tag { color: #5d5a52; font: 400 12.5px 'Libre Franklin', Arial, sans-serif; padding-inline-start: 12px; border-inline-start: 1px solid #c4c6c4; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Urdu Daily",
+    "overview": "Akhbar sets a navigation app as the front page of an Urdu newspaper. The ground is newsprint grey, the type is ink, and one masthead red marks the things a reader must not miss: the chosen route, the primary action, and anything that changed. Structure comes from the press: a double rule under the masthead, hairline column rules between cells, square corners, no panel shadows. During navigation the next turn is printed as the day's headline: a Nastaliq Urdu line with an English deck beneath it, the two scripts as equal citizens on one band.\n\nDensity is that of a broadsheet column: compact Latin body at 14px, tabular figures, and Urdu given generous Nastaliq leading (2 and up) so the script breathes. Hierarchy comes from type scale and weight alone. There are no tinted cards, no floating panels, and no blue route line. The map is toned into the paper (greyscale, darkened to the newsprint value) so the red route reads as the only colour story.\n\nThe confirmed rejection, carried from PRODUCT.md: this is not a white-card, blue-line map app.",
+    "keyCharacteristics": [
+      "Newsprint ground (never cream), three ink values, one red.",
+      "Double rules for mastheads and headlines; 1px ink or hairline rules for everything else.",
+      "Square corners on every container and control; only dots, pins and the toggle are round.",
+      "Flat: depth is drawn with rules and ink inversion, never with shadows on panels.",
+      "Nastaliq and Libre Franklin as co-equal voices; Latin names and digits inside Urdu stay in Franklin."
+    ],
+    "rules": [
+      {
+        "name": "The One Red Rule",
+        "body": "Red means route, primary action, or change. If an element is red, the reader should act on it or notice it moved. A changed route stays marked red until it has been seen.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Inks Rule",
+        "body": "Text is set in Ink, Mid Ink or Secondary Ink only. Emphasis is made by weight and size, not by a new colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Toned Map Rule",
+        "body": "Base tiles are filtered `grayscale(1) brightness(.93) contrast(1.08)` so tile whites land on newsprint; at 50% opacity when offline. The map never brings its own colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Scale-Alone Rule",
+        "body": "Hierarchy is made by size and weight; never by boxes, tints or colour blocks.",
+        "section": "typography"
+      },
+      {
+        "name": "The Nastaliq Leading Rule",
+        "body": "Any Urdu run gets line-height 1.95 or more, and small Urdu text is set at 15px, larger than its Latin twin. Nastaliq needs more size than Latin to read outdoors.",
+        "section": "typography"
+      },
+      {
+        "name": "The Equal Citizens Rule",
+        "body": "Urdu and English share one band at matched weight. Neither is a caption of the other.",
+        "section": "typography"
+      },
+      {
+        "name": "The Ruled Paper Rule",
+        "body": "Anything laid over the map is a sheet of newsprint with a 1px Ink border and no shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Double Rule Rule",
+        "body": "A double rule marks the top of the page's two headlines: 3px double under the masthead, 4px double on top of the navigation band, 3px double under a prose title. Everything else is a single rule.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the ground Newsprint (#ebeceb) and every overlay a ruled sheet of it with a 1px Ink border.",
+      "Do reserve Masthead Red (#b3121f) for the route, the primary action, the destination, and change; keep a changed route red until seen.",
+      "Do set Urdu in Nastaliq at line-height 1.95 or more and size small Urdu up to 15px.",
+      "Do pair every navigation headline as Urdu over English on one band.",
+      "Do build hierarchy with size and weight: 800 for figures, 700 for headlines, Secondary Ink for metadata.",
+      "Do draw routes with butt caps and miter joins over a 9px Ink casing.",
+      "Do tone base tiles to grayscale so the map sits in the paper."
+    ],
+    "donts": [
+      "Don't use a blue route line or white floating cards; this is not a white-card, blue-line map app.",
+      "Don't round the corners of containers or controls; radius is for points only.",
+      "Don't put shadows on panels, bands, popovers or map tools.",
+      "Don't introduce a cream or warm paper tone, or a second accent hue; Press Green and the traffic legend's green and amber are status data, not accents.",
+      "Don't add tinted cards or coloured blocks to create hierarchy.",
+      "Don't set Urdu at Latin leading or Latin size."
+    ]
+  }
+}

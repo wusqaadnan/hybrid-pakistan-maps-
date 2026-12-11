@@ -1,0 +1,42 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796824922.992112   28204 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796824932.988963   28204 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING:tensorflow:TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11. Even if CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+C=0.001: val 0.810
+C=0.003: val 0.810
+C=0.01: val 0.807
+C=0.03: val 0.807
+C=0.1: val 0.807
+{
+ "model": "MobileNetV2 (ImageNet, frozen) + logistic regression, grayscale 160x160",
+ "C": 0.001,
+ "val_accuracy": 0.8104,
+ "accuracy": 0.7883,
+ "macro_f1": 0.7853,
+ "keras_accuracy": 0.7883,
+ "problem_accuracy": 0.9453,
+ "clean_accuracy": 0.7291,
+ "clean_problem_accuracy": 0.9261,
+ "test_photos": 274,
+ "clean_test_photos": 203,
+ "confusion_matrix": [
+  [
+   26,
+   0,
+   3
+  ],
+  [
+   7,
+   98,
+   12
+  ],
+  [
+   5,
+   31,
+   92
+  ]
+ ],
+ "max_diff_int8_vs_keras": 0.24188822507858276
+}
+Exported C:\Users\wusqa\Documents\arasaka-website\pakistan-maps\js\cv-model.js (3394 KB)

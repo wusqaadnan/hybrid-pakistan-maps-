@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+apscheduler
+requests
+numpy
+pillow
+python-multipart
+# tests
+pytest
+httpx
