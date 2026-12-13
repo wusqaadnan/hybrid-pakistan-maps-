@@ -147,3 +147,15 @@ Test photos (274) par sirf ek dafa check: naya sab se acha 82.1%, app wala 82.5%
 - **Hamara kaam:** idea, requirements, har hisse ko check karna aur faisle.
 - **Open data:** OpenStreetMap contributors (ODbL), Geofabrik, Hugging Face datasets, Esri tiles.
 - **Open source aur services:** Leaflet, FastAPI, TensorFlow, scikit-learn, OSRM, Nominatim, Overpass, TomTom.
+
+## 9. Datasets aur kahan se liye
+
+| Dataset | Kahan se (link) | Kis liye | Licence |
+|---|---|---|---|
+| Programmer-RD-AI/road-issues-detection-dataset | https://huggingface.co/datasets/Programmer-RD-AI/road-issues-detection-dataset | Sadak ki photos: pothole 700, damaged 677 | CC0 (free) |
+| taroii/pothole-detection | https://huggingface.co/datasets/taroii/pothole-detection | Sadak ki photos: normal 191 + kuch potholes | Likha hua nahi (publish se pehle check karein) |
+| Pakistan extract (`pakistan-latest.osm.pbf`) | https://download.geofabrik.de/asia/pakistan.html | Built-in map: 94,881 sadkon ki lines, 168 districts, shehar, gaon | ODbL (OpenStreetMap) |
+| Shehron ka road network | Overpass mirrors: https://overpass.kumi.systems, https://overpass.private.coffee | Offline raasta (7 shehar) | ODbL (OpenStreetMap) |
+| 1,120 raaste (7 shehar) | OSRM: https://routing.openstreetmap.de | AI travel time ki training | OpenStreetMap data |
+
+Kul 1,657 sadak ki photos, 3 classes (normal 191, pothole 789, damaged 677). Split: train 1,114, validation 269, test 274. Download script: `ml/cv/download_cv_data.py`.
