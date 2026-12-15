@@ -9,6 +9,8 @@ Serves the web app and an API under /api:
   GET  /api/roads/traffic-time?from=&to=&profile=   live delay because of traffic
   GET  /api/traffic/tile/{z}/{x}/{y}.png            traffic-flow map tile (TomTom key stays here)
   POST /api/cv/classify                 road photo -> normal / pothole / damaged
+  POST /api/traffic/probe               a phone's speed along its trip (anonymous, opt-in)
+  GET  /api/traffic/live?bbox=          live traffic from users: slow and jammed spots, last 20 min
   GET  /api/reports?bbox=               shared photo reports (last 30 days)
   POST /api/reports                     add a photo report
   GET  /api/jobs                        12-hour background update: last and next run
@@ -25,7 +27,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import geo, jobs, net, reports, traffic, vision
+from . import crowd, geo, jobs, net, reports, traffic, vision
 from .config import ROOT
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
@@ -68,7 +70,7 @@ async def upstream_failed(_, e):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "traffic": traffic.enabled(), "cv": vision.ready(), "eta": geo.eta.M is not None,
+    return {"ok": True, "traffic": traffic.enabled(), "cv": vision.ready(), "eta": geo.eta.M is not None, "crowd": True,
             "uptime_s": round(time.time() - STARTED), "jobs": jobs.status()}
 
 
@@ -156,6 +158,27 @@ def add_report(r: ReportIn, request: Request):
         raise HTTPException(400, str(e))
     except PermissionError as e:
         raise HTTPException(429, str(e))
+
+
+class ProbeIn(BaseModel):
+    trip: str = Field(min_length=8, max_length=40)
+    points: list[dict] = Field(min_length=1, max_length=crowd.MAX_POINTS)
+
+
+@app.post("/api/traffic/probe", status_code=201)
+def add_probe(p: ProbeIn, request: Request):
+    try:
+        return {"kept": crowd.add(p.trip, p.points, client=client_ip(request))}
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except PermissionError as e:
+        raise HTTPException(429, str(e))
+
+
+@app.get("/api/traffic/live")
+def live_traffic(bbox: str):
+    b = bbox_of(bbox)                     # all of Pakistan is allowed: at most 2000 spots come back
+    return {"at": time.time() * 1000, "minutes": crowd.LIVE_MIN, "cells": crowd.live(b)}
 
 
 @app.get("/api/jobs")

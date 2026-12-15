@@ -21,6 +21,7 @@
     rate: store.get('rate', 1),
     motoFactor: store.get('motoFactor', 1.05),
     trafficKey: store.get('trafficKey', ''),
+    shareSpeed: store.get('shareSpeed', false),
     traffic: false,
     from: null, to: null,
     result: null,      // { routes, compare, source, region }
@@ -516,7 +517,7 @@
     const notes = [R.source === 'online' ? t('motoNoteOnline', { f: S.motoFactor.toFixed(2) }) : t('motoNoteOffline'), t('footNote')];
     if (S.traffic) notes.push(t('trafficEtaNote'));
     if (S.profile !== 'foot') notes.push(jams.length
-      ? t('trRouteSum', { n: num(jams.length), m: fmtTime(jams.reduce((a, s) => a + s.extra, 0)) })
+      ? t('trRouteSum', { n: num(jams.length), m: fmtTime(jams.reduce((a, s) => a + s.extra, 0)) }) + (jams.some(s => !s.live) ? ' ' + t('trEstNote') : '')
       : t('trRouteNone'));
 
     // AI estimate: models trained in ml/ (neural network + linear regression), run in the browser
@@ -729,7 +730,8 @@
   function updateTrafficMsg() {
     const m = $('#trafficMsg');
     if (!S.traffic) return;
-    m.textContent = t(liveTraffic() ? 'trafficNoPk' : 'trafficEstimate');
+    const crowd = !Backend.on ? t('trLiveNoServer') : crowdCount == null ? '' : crowdCount ? t('trLiveCount', { n: num(crowdCount) }) : t('trLiveNone');
+    m.textContent = [t(liveTraffic() ? 'trafficNoPk' : 'trafficEstimate'), crowd].filter(Boolean).join(' ');
     $('#trafficCard').querySelector('.legend').hidden = false;
   }
   /* Estimated traffic, used when there is no live provider (no TomTom key, or offline).
@@ -774,8 +776,8 @@
       lines[levelOf(rush * near * CLASS[cls] * jitterAt(x1, y1) * 1.1)].push([[y1, x1], [y2, x2]]);
     }
     const r = L.canvas({ padding: 0.3 }), g = L.layerGroup();
-    [['t-free', 2.5], ['gold', 3], ['red', 3.5]].forEach(([c, w], i) => {
-      if (lines[i].length) L.polyline(lines[i], { renderer: r, interactive: false, color: css(c), weight: w, opacity: .9 }).addTo(g);
+    [['t-free', 1.8, .55], ['gold', 3, .9], ['red', 3.5, .9]].forEach(([c, w, o], i) => {
+      if (lines[i].length) L.polyline(lines[i], { renderer: r, interactive: false, color: css(c), weight: w, opacity: o }).addTo(g);
     });
     return g;
   }
@@ -783,7 +785,9 @@
      and every stretch of moderate or heavy traffic (400 m or more) gets a pinned message with its
      length and the extra minutes it may cost (city speed 35 km/h; moderate 70%, heavy 45% of it).
      A stretch is at most 2.5 km, so a long slow road gets a pin every few km. */
-  function routeTrafficStretches(coords) {
+  // live: cells from users (server/crowd.py). A piece with a live cell within 120 m of it uses the live speed
+  // instead of the estimate, and its pin says "live".
+  function routeTrafficStretches(coords, live = []) {
     if (!PK.data.base || !coords || coords.length < 2) return [];
     const rush = rushNow(), pieces = [];
     let acc = 0, start = 0;
@@ -791,33 +795,120 @@
       acc += Offline.hav(coords[i - 1][0], coords[i - 1][1], coords[i][0], coords[i][1]);
       if (acc >= 500 || i === coords.length - 1) {
         const m = coords[Math.floor((start + i) / 2)];
-        const s = rush * cityPull(m[1], m[0]) * CLASS[2] * jitterAt(m[1], m[0]) * 1.1;
-        pieces.push({ from: start, to: i, len: acc, level: levelOf(s) });
+        const part = coords.slice(start, i + 1);
+        const near = live.filter(c => part.some(q => Offline.hav(c.lat, c.lon, q[0], q[1]) < 120));
+        if (near.length) {
+          const worst = near.reduce((x, y) => (y.kmh < x.kmh ? y : x));
+          pieces.push({ from: start, to: i, len: acc, level: Math.max(...near.map(c => c.level)), live: true, kmh: worst.kmh, normal: worst.normal });
+        } else {
+          const sc = rush * cityPull(m[1], m[0]) * CLASS[2] * jitterAt(m[1], m[0]) * 1.1;
+          pieces.push({ from: start, to: i, len: acc, level: levelOf(sc), live: false });
+        }
         acc = 0; start = i;
       }
     }
+    const v = 35 / 3.6;                                 // m/s, estimate: city speed
+    const extraOf = p => p.live
+      ? p.len / Math.max(p.kmh / 3.6, 1) - p.len / (p.normal / 3.6)
+      : p.len / (v * (p.level === 2 ? .45 : .7)) - p.len / v;      // seconds
     const out = [];
     for (const p of pieces) {
+      if (!p.level) continue;
       const last = out[out.length - 1];
-      if (p.level && last && last.to === p.from && last.len + p.len <= 2500) { last.to = p.to; last.len += p.len; last.level = Math.max(last.level, p.level); last.heavy += p.level === 2 ? p.len : 0; last.mod += p.level === 1 ? p.len : 0; }
-      else if (p.level) out.push({ ...p, heavy: p.level === 2 ? p.len : 0, mod: p.level === 1 ? p.len : 0 });
+      if (last && last.to === p.from && last.live === p.live && last.len + p.len <= 2500) {
+        last.to = p.to; last.len += p.len; last.level = Math.max(last.level, p.level); last.extra += extraOf(p);
+        if (p.live) last.kmh = Math.min(last.kmh, p.kmh);
+      } else out.push({ ...p, extra: extraOf(p) });
     }
-    const v = 35 / 3.6;                                 // m/s
-    return out.filter(s => s.len >= 400).map(s => ({
-      ...s, at: coords[Math.floor((s.from + s.to) / 2)],
-      extra: s.mod / (v * .7) - s.mod / v + s.heavy / (v * .45) - s.heavy / v,    // seconds
-    }));
+    return out.filter(s => s.live || s.len >= 400).map(s => ({ ...s, extra: Math.max(0, s.extra), at: coords[Math.floor((s.from + s.to) / 2)] }));
   }
   function drawRouteTraffic(coords) {
-    const st = routeTrafficStretches(coords);
+    const st = routeTrafficStretches(coords, routeLiveFor(coords));
     for (const s of st) {
       L.polyline(coords.slice(s.from, s.to + 1), { color: s.level === 2 ? css('red') : css('gold'), weight: 5, opacity: .95, interactive: false }).addTo(routeLayer);
+      const title = s.live ? (s.level === 2 ? 'trPinLiveHeavy' : 'trPinLiveMod') : (s.level === 2 ? 'trPinHeavy' : 'trPinMod');
+      const info = s.live ? t('trPinLiveInfo', { d: fmtDist(s.len), v: num(s.kmh), m: fmtTime(s.extra) }) : t('trPinInfo', { d: fmtDist(s.len), m: fmtTime(s.extra) });
       L.marker(s.at, { keyboard: false, interactive: false, zIndexOffset: 500,
-        icon: L.divIcon({ className: 'tr-pin l' + s.level, iconSize: [0, 0],
-          html: `<span><b>${esc(t(s.level === 2 ? 'trPinHeavy' : 'trPinMod'))}</b>${esc(t('trPinInfo', { d: fmtDist(s.len), m: fmtTime(s.extra) }))}</span>` }) }).addTo(routeLayer);
+        icon: L.divIcon({ className: 'tr-pin l' + s.level + (s.live ? ' live' : ''), iconSize: [0, 0],
+          html: `<span><b>${esc(t(title))}</b>${esc(info)}</span>` }) }).addTo(routeLayer);
     }
     return st;
   }
+
+  /* ---------- live traffic from users (server/crowd.py) ----------
+     Opt-in ("Share my speed"). While navigating or running the driving check, the GPS position and
+     speed go to the server every 30 s under a random trip id made new for each trip. The first 300 m
+     of a trip are never sent, so the start (often home) stays private. */
+  const PROBE = { trip: null, start: null, left: false, buf: [], last: null, timer: null };
+  function probeFeed(p) {
+    if (!S.shareSpeed || !Backend.on) return;
+    const lat = p.coords.latitude, lon = p.coords.longitude, ts = p.timestamp || Date.now();
+    if (!PROBE.trip) {
+      PROBE.trip = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+      PROBE.start = [lat, lon];
+    }
+    const prev = PROBE.last;
+    let v = p.coords.speed;
+    if (v == null || v < 0) v = prev && ts > prev.t ? Offline.hav(prev.lat, prev.lon, lat, lon) / ((ts - prev.t) / 1000) : null;
+    if (prev && ts - prev.t < 4000) return;            // one point every 4 s or more
+    PROBE.last = { t: ts, lat, lon };
+    if (!PROBE.left) { if (Offline.hav(PROBE.start[0], PROBE.start[1], lat, lon) < 300) return; PROBE.left = true; }
+    if (v == null || v > 60) return;
+    PROBE.buf.push({ t: ts, lat: +lat.toFixed(5), lon: +lon.toFixed(5), speed: +v.toFixed(2) });
+    if (!PROBE.timer) PROBE.timer = setInterval(probeFlush, 30000);
+  }
+  function probeFlush() {
+    if (!PROBE.buf.length || !PROBE.trip) return;
+    const points = PROBE.buf.splice(0, 60);
+    Backend.json('traffic/probe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trip: PROBE.trip, points }) })
+      .catch(() => { /* no connection: these points are dropped, the next ones go later */ });
+  }
+  function probeEnd() {
+    probeFlush();
+    clearInterval(PROBE.timer);
+    Object.assign(PROBE, { trip: null, start: null, left: false, buf: [], last: null, timer: null });
+  }
+  const bboxStr = b => [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(v => v.toFixed(4)).join(',');
+  // live cells along the selected route: fetched once per route, then the route is drawn again with them
+  let routeLive = { key: null, cells: [] };
+  function routeLiveFor(coords) {
+    const key = coords.length + ':' + coords[0] + ':' + coords[coords.length - 1];
+    if (routeLive.key === key) return routeLive.cells;
+    routeLive = { key, cells: [] };
+    if (Backend.on) Backend.json('traffic/live?bbox=' + bboxStr(L.latLngBounds(coords).pad(0.05)))
+      .then(j => { if (routeLive.key !== key) return; routeLive.cells = j.cells; if (j.cells.length && S.result) renderResult(false); })
+      .catch(() => {});
+    return [];
+  }
+  // live layer on the map (traffic button on): every spot with users' data in view, refreshed every minute
+  const crowdLayer = L.layerGroup().addTo(map);
+  let crowdTimer = null, crowdSeq = 0, crowdCount = null;
+  async function drawCrowd() {
+    crowdLayer.clearLayers();
+    if (!S.traffic || !Backend.on) { crowdCount = null; return; }
+    const seq = ++crowdSeq;
+    let j;
+    try { j = await Backend.json('traffic/live?bbox=' + bboxStr(map.getBounds().pad(0.1))); } catch { return; }
+    if (seq !== crowdSeq || !S.traffic) return;
+    crowdLayer.clearLayers();
+    const colour = [css('t-free'), css('gold'), css('red')];
+    let pins = 0;
+    for (const c of j.cells) {
+      const tip = t('trLiveTip', { v: num(c.kmh), n: num(c.normal), c: num(c.trips), a: ago(Date.now() - c.age * 1000) });
+      L.circleMarker([c.lat, c.lon], { radius: 6, color: css('paper-2'), weight: 1.5, fillColor: colour[c.level], fillOpacity: 1 })
+        .bindTooltip(tip).addTo(crowdLayer);
+      if (c.level && pins < 25 && !S.result) {            // with a route, its own pins show these spots
+        pins++;
+        L.marker([c.lat, c.lon], { keyboard: false, interactive: false, zIndexOffset: 400,
+          icon: L.divIcon({ className: 'tr-pin live l' + c.level, iconSize: [0, 0],
+            html: `<span><b>${esc(t(c.level === 2 ? 'trPinLiveHeavy' : 'trPinLiveMod'))}</b>${esc(tip)}</span>` }) }).addTo(crowdLayer);
+      }
+    }
+    crowdCount = j.cells.filter(c => c.level).length;
+    updateTrafficMsg();
+  }
+  let crowdMove = null;
+  map.on('moveend', () => { if (!S.traffic) return; clearTimeout(crowdMove); crowdMove = setTimeout(drawCrowd, 400); });
   function setTraffic(on) {
     S.traffic = on;
     $('#trafficBtn').setAttribute('aria-pressed', on);
@@ -827,6 +918,8 @@
     trafficError = false;
     if (liveLayer) { map.removeLayer(liveLayer); liveLayer = null; }
     clearInterval(liveTimer);
+    clearInterval(crowdTimer); crowdLayer.clearLayers(); crowdCount = null;
+    if (on) { drawCrowd(); crowdTimer = setInterval(() => { drawCrowd(); routeLive.key = null; }, 60000); }
     if (on) {
       // TomTom has no live traffic for Pakistan (checked Dec 2026: Lahore, Karachi, Islamabad give empty
       // tiles and no incidents), so the estimate is always drawn; TomTom tiles go on top when a key is set,
@@ -855,6 +948,8 @@
     if (S.result) renderResult(false);
   }
   $('#trafficBtn').onclick = () => setTraffic(!S.traffic);
+  $('#shareSpeed').checked = S.shareSpeed;
+  $('#shareSpeed').onchange = e => { S.shareSpeed = e.target.checked; store.set('shareSpeed', S.shareSpeed); if (!S.shareSpeed) probeEnd(); };
   $('#trafficKey').value = S.trafficKey;
   $('#saveKeyBtn').onclick = () => {
     S.trafficKey = $('#trafficKey').value.trim(); store.set('trafficKey', S.trafficKey);
@@ -1197,7 +1292,7 @@
       const pos = { lat: p.coords.latitude, lon: p.coords.longitude, at: p.timestamp };
       BS.speed = p.coords.speed != null ? p.coords.speed
         : last && pos.at > last.at ? Offline.hav(last.lat, last.lon, pos.lat, pos.lon) / ((pos.at - last.at) / 1000) : 0;
-      last = pos; BS.pos = pos; bumpNote();
+      last = pos; BS.pos = pos; bumpNote(); probeFeed(p);
     }, () => { BS.pos = null; bumpNote(); }, { enableHighAccuracy: true, maximumAge: 2000 });
     addEventListener('devicemotion', onMotion);
     $('#bumpBtn').textContent = t('bumpStop'); $('#bumpBtn').setAttribute('aria-pressed', 'true');
@@ -1210,6 +1305,7 @@
     removeEventListener('devicemotion', onMotion);
     if (BS.watch != null) navigator.geolocation.clearWatch(BS.watch);
     BS.watch = null;
+    if (!S.nav) probeEnd();
     $('#bumpBtn').textContent = t('bumpStart'); $('#bumpBtn').setAttribute('aria-pressed', 'false');
     bumpNote(wasOn ? t('bumpDone', { s: num(BS.saved) }) : '');
   }
@@ -1448,7 +1544,7 @@
     } else {
       if (!navigator.geolocation) { banner(t('gpsUnsupported'), 'err'); return stopNav(); }
       S.nav.watch = navigator.geolocation.watchPosition(
-        p => onPosition(p.coords.latitude, p.coords.longitude),
+        p => { onPosition(p.coords.latitude, p.coords.longitude); probeFeed(p); },
         e => { if (Date.now() - (S.nav?.lastFix || 0) > 10000) banner(geoError(e), 'warn', 6000); },   // ignore brief GPS hiccups
         { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
     }
@@ -1460,6 +1556,7 @@
     if (n.watch !== null) navigator.geolocation.clearWatch(n.watch);
     clearInterval(n.timer);
     S.nav = null;
+    if (!BS.on) probeEnd();
     if ($('#banner').classList.contains('change')) $('#banner').hidden = true;   // the change notice belongs to this trip
     document.body.classList.remove('navigating');
     $('#navTop').hidden = true; $('#navBottom').hidden = true;

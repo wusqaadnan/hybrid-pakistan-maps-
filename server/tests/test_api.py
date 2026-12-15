@@ -158,3 +158,20 @@ def test_serves_the_app(client):
     assert "Hybrid Pakistan Maps" in client.get("/").text
     assert client.get("/js/backend.js").status_code == 200
     assert client.get("/server/config.py").status_code == 404
+
+
+def test_live_traffic_from_users(client):
+    import time as _t
+    now = _t.time() * 1000
+    slow = [{"t": now - i * 5000, "lat": 31.5204 + i * 0.00005, "lon": 74.3587, "speed": 2.0} for i in range(6)]    # 7 km/h
+    fast = [{"t": now - i * 5000, "lat": 31.6000 + i * 0.00005, "lon": 74.3000, "speed": 12.0} for i in range(6)]   # 43 km/h
+    r = client.post("/api/traffic/probe", json={"trip": "abcd1234efgh", "points": slow + fast})
+    assert r.status_code == 201 and r.json()["kept"] == 12
+    bad = client.post("/api/traffic/probe", json={"trip": "abcd1234efgh", "points": [{"t": now, "lat": 51.5, "lon": 0.1, "speed": 5}]})
+    assert bad.status_code == 201 and bad.json()["kept"] == 0                       # outside Pakistan: dropped
+    assert client.post("/api/traffic/probe", json={"trip": "x", "points": slow}).status_code == 422
+    cells = client.get("/api/traffic/live", params={"bbox": "31.4,74.2,31.7,74.5"}).json()["cells"]
+    jam = [c for c in cells if abs(c["lat"] - 31.52) < 0.01]
+    free = [c for c in cells if abs(c["lat"] - 31.60) < 0.01]
+    assert jam and jam[0]["level"] == 2 and jam[0]["kmh"] == 7
+    assert free and free[0]["level"] == 0

@@ -8,7 +8,7 @@ import time
 
 from apscheduler.schedulers.background import BackgroundScheduler
 
-from . import db, net, reports, traffic
+from . import crowd, db, net, reports, traffic
 from .config import AUTO_HOURS, CITIES
 
 log = logging.getLogger("hpm.jobs")
@@ -44,6 +44,7 @@ def cleanup():
     net.prune(7)
     traffic.prune()
     reports.prune()
+    crowd.prune()
 
 
 def status():
