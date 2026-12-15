@@ -1329,6 +1329,28 @@
       if (rms > ROUGH_RMS && share >= 0.4) { BS.lastRough = now; bumpSave('damaged', Math.min(0.95, 0.5 + share / 2), 60); }
     }
   }
+  /* Driving without a route (driving check on): a report within 200 m in front of the car, that is
+     within 35 degrees of the direction of travel, is warned about once, by banner and voice. */
+  const HAZ_AHEAD = 200;                 // metres: warn this far before a pothole or damaged road
+  const bearing = (a, b) => {
+    const r = Math.PI / 180, y = Math.sin((b.lon - a.lon) * r) * Math.cos(b.lat * r);
+    const x = Math.cos(a.lat * r) * Math.sin(b.lat * r) - Math.sin(a.lat * r) * Math.cos(b.lat * r) * Math.cos((b.lon - a.lon) * r);
+    return (Math.atan2(y, x) / r + 360) % 360;
+  };
+  const freeWarned = new Set();
+  function freeDriveWarn(prev, pos) {
+    if (BS.speed < MIN_SPEED || Offline.hav(prev.lat, prev.lon, pos.lat, pos.lon) < 3) return;
+    const head = bearing(prev, pos);
+    for (const r of reportNear(pos.lat, pos.lon, HAZ_AHEAD)) {
+      if (freeWarned.has(r.id)) continue;
+      const to = { lat: r.pts[0][0], lon: r.pts[0][1] }, d = Offline.hav(pos.lat, pos.lon, to.lat, to.lon);
+      const diff = Math.abs(((bearing(pos, to) - head + 540) % 360) - 180);
+      if (d > 15 && diff > 35) continue;                           // beside or behind the car
+      freeWarned.add(r.id);
+      const msg = t(r.cat === 'pothole' ? 'hzAheadPothole' : 'hzAheadDamaged', { d: fmtDist(Math.max(10, Math.round(d / 10) * 10)) });
+      banner(msg, 'warn', 7000); speak(msg);
+    }
+  }
   async function bumpStart() {
     if (typeof DeviceMotionEvent === 'undefined' || !navigator.geolocation) { bumpNote(t('bumpNoSensor')); return; }
     // iPhone (and newer Chrome) ask first; if the answer is no, no motion arrives and the 3-second check below says so
@@ -1339,6 +1361,7 @@
       const pos = { lat: p.coords.latitude, lon: p.coords.longitude, at: p.timestamp };
       BS.speed = p.coords.speed != null ? p.coords.speed
         : last && pos.at > last.at ? Offline.hav(last.lat, last.lon, pos.lat, pos.lon) / ((pos.at - last.at) / 1000) : 0;
+      if (!S.nav && last) freeDriveWarn(last, pos);
       last = pos; BS.pos = pos; bumpNote(); probeFeed(p);
       // passing over a reported spot without a jolt: the road may be fixed (checked 3 s after the closest point)
       if (BS.speed >= MIN_SPEED) for (const r of reportNear(pos.lat, pos.lon, 15)) {
@@ -1577,7 +1600,7 @@
 
   const FAR = { car: 400, moto: 300, foot: 60 }, NEAR = { car: 70, moto: 50, foot: 15 };
   /* Road problems on the route while navigating: each one is pinned on the map with a message, and
-     300 m before it (150 m walking) a banner and the voice say "Pothole ahead, slow down". */
+     200 m before it (100 m walking) a banner and the voice say "Pothole ahead, slow down". */
   const hazardLayer = L.layerGroup().addTo(map);
   function navHazards(n) {
     const c = n.route.coords;
@@ -1600,7 +1623,7 @@
     }
   }
   function checkHazards(n) {
-    const ahead = S.profile === 'foot' ? 150 : 300;
+    const ahead = S.profile === 'foot' ? 100 : HAZ_AHEAD;
     let changed = false;
     for (const h of n.hazards || []) {
       const d = h.along - n.along;
