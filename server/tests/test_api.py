@@ -175,3 +175,17 @@ def test_live_traffic_from_users(client):
     free = [c for c in cells if abs(c["lat"] - 31.60) < 0.01]
     assert jam and jam[0]["level"] == 2 and jam[0]["kmh"] == 7
     assert free and free[0]["level"] == 0
+
+
+def test_report_confirm_and_fixed(client):
+    a = client.post("/api/reports", json={"cat": "pothole", "conf": 0.8, "lat": 31.40, "lon": 74.20}).json()
+    b = client.post("/api/reports", json={"cat": "pothole", "conf": 0.9, "lat": 31.40005, "lon": 74.20005}).json()
+    assert b["id"] == a["id"] and b["conf"] == 0.9                    # same spot: confirmed, not doubled
+    near = lambda: [r for r in client.get("/api/reports", params={"bbox": "31.39,74.19,31.41,74.21"}).json()["items"]]
+    assert len(near()) == 1
+    v1 = client.post(f"/api/reports/{a['id']}/fixed", json={"voter": "voterAAAA1111", "how": "smooth"}).json()
+    assert v1 == {"removed": False, "votes": 1}
+    v1b = client.post(f"/api/reports/{a['id']}/fixed", json={"voter": "voterAAAA1111", "how": "button"}).json()
+    assert v1b["votes"] == 1                                         # the same user twice counts once
+    v2 = client.post(f"/api/reports/{a['id']}/fixed", json={"voter": "voterBBBB2222", "how": "camera"}).json()
+    assert v2["removed"] is True and near() == []

@@ -1071,18 +1071,64 @@
     const ids = new Set(mine.map(r => r.serverId || r.id));
     return mine.concat(sharedReports.filter(r => !ids.has(r.id)));
   }
+  /* Other users' reports are fetched every minute, so a pothole someone reports shows up for everyone
+     within a minute. A new one in view or on your route also gives a message and a pulsing mark. */
+  let sharedSeen = null, justNew = new Set();
   async function loadShared() {
     if (!Backend.on) return;
-    try { sharedReports = (await Backend.json('reports')).items; renderPhotoCard(); if (S.result) renderRoads(); } catch { /* keep the last list */ }
+    let items;
+    try { items = (await Backend.json('reports')).items; } catch { return; }      // keep the last list
+    const mine = new Set(store.get(PHOTO_KEY, []).map(r => r.serverId).filter(Boolean));
+    const fresh = sharedSeen ? items.filter(r => !sharedSeen.has(r.id) && !mine.has(r.id)) : [];
+    sharedSeen = new Set(items.map(r => r.id));
+    sharedReports = items;
+    // my own shared reports that the server no longer has (fixed by others, or expired) go here too
+    const ids = new Set(items.map(r => r.id)), mineAll = store.get(PHOTO_KEY, []);
+    const keep = mineAll.filter(r => !r.serverId || ids.has(r.serverId) || Date.now() - r.seen < 120000);
+    if (keep.length !== mineAll.length) store.set(PHOTO_KEY, keep);
+    if (S.nav) navHazards(S.nav);
+    const sel = S.result && S.result.routes[S.sel], b = map.getBounds();
+    const near = fresh.filter(r => b.contains(r.pts[0]) || (sel && Roads.alongRoute([r], sel.coords).length));
+    justNew = new Set(near.map(r => r.id));
+    renderPhotoCard(); if (S.result) renderRoads();
+    if (near.length) banner(near.length === 1 ? t('newReportOne', { c: t('inc_' + near[0].cat) }) : t('newReportMany', { n: num(near.length) }), 'warn', 8000);
   }
+  setInterval(loadShared, 60000);
+  addEventListener('online', loadShared);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadShared(); });
   function drawPhotoMarks() {
     photoLayer.clearLayers();
     for (const r of photoReports()) {
-      L.marker(r.pts[0], { icon: L.divIcon({ className: 'photo-mark ' + r.cat, iconSize: [14, 14] }), keyboard: false })
-        .bindPopup(esc(`${t('inc_' + r.cat)} · ${t(r.shared ? 'rcShared' : 'rcMine', { p: Math.round(r.conf * 100) })} · ${ago(r.seen)}`))
-        .addTo(photoLayer);
+      const box = document.createElement('div');
+      box.className = 'pm-pop';
+      box.innerHTML = `<span>${esc(`${t('inc_' + r.cat)} · ${t(r.shared ? 'rcShared' : 'rcMine', { p: Math.round(r.conf * 100) })} · ${ago(r.seen)}`)}</span>
+        <button type="button" class="btn btn-small">${esc(t('fixedBtn'))}</button>`;
+      box.querySelector('button').onclick = () => { map.closePopup(); reportFixed(r, 'button'); };
+      L.marker(r.pts[0], { icon: L.divIcon({ className: 'photo-mark ' + r.cat + (justNew.has(r.id) ? ' new' : ''), iconSize: [14, 14] }), keyboard: false })
+        .bindPopup(box).addTo(photoLayer);
     }
   }
+  /* "The road is fine now": from the Fixed button, or found by itself when a car passes the spot
+     smoothly (driving check: no jolt) or the camera sees a normal road there. Shared reports get a
+     vote on the server (2 users and it is gone for everyone); the user's own unshared ones go at once. */
+  const VOTER = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+  const voted = new Set();
+  async function reportFixed(r, how) {
+    const sid = r.shared ? r.id : r.serverId;
+    if (voted.has(r.id)) return;
+    voted.add(r.id);
+    let removed = !sid;
+    if (sid && Backend.on) {
+      try { removed = (await Backend.json(`reports/${encodeURIComponent(sid)}/fixed`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ voter: VOTER, how }) })).removed; }
+      catch { voted.delete(r.id); return; }
+    }
+    if (!r.shared) { store.set(PHOTO_KEY, store.get(PHOTO_KEY, []).filter(x => x.id !== r.id)); removed = true; }
+    if (removed) sharedReports = sharedReports.filter(x => x.id !== sid);
+    renderPhotoCard(); if (S.result) renderRoads(); if (S.nav) navHazards(S.nav);
+    if (how === 'button') banner(t(removed ? 'fixedGone' : 'fixedVote'), 'ok', 4000);
+  }
+  // report near a point (within m metres)
+  const reportNear = (lat, lon, m) => photoReports().filter(r => Offline.hav(r.pts[0][0], r.pts[0][1], lat, lon) < m);
   function renderPhotoCard() {
     const all = photoReports(), n = all.filter(r => !r.shared).length, others = all.length - n;
     $('#photoCount').textContent = (n ? t('photoCount', { n: num(n) }) : t('photoNone')) + (others ? ' ' + t('photoShared', { n: num(others) }) : '');
@@ -1208,6 +1254,7 @@
               renderPhotoCard();
             }
           }
+          if (r.label === 'normal' && r.conf >= 0.8 && AS.pos) for (const rep of reportNear(AS.pos.lat, AS.pos.lon, 15)) reportFixed(rep, 'camera');
           AS.prev = bad ? r.label : null;
           autoScanNote(msg);
         }
@@ -1248,7 +1295,7 @@
        - shaking above 0.22 g (RMS) for 4 seconds -> damaged road
      The same problem within 30 m (pothole) or 60 m (damaged) in the last 2 minutes is not saved twice. */
   const JOLT = 7, ROUGH_RMS = 2.2, MIN_SPEED = 3;        // m/s², m/s², m/s
-  const BS = { on: false, watch: null, pos: null, speed: 0, base: 9.81, win: [], lastJolt: 0, lastRough: 0, saved: 0, events: 0, recent: [] };
+  const BS = { on: false, watch: null, pos: null, speed: 0, base: 9.81, win: [], lastJolt: 0, lastRough: 0, saved: 0, events: 0, recent: [], passing: new Set() };
   function bumpNote(extra) {
     $('#bumpNote').textContent = BS.on
       ? t('bumpRun', { s: num(BS.saved), v: num(Math.round(BS.speed * 3.6)) }) + (BS.pos ? '' : ' ' + t('autoScanNoGps')) + (extra ? ' ' + extra : '')
@@ -1293,6 +1340,13 @@
       BS.speed = p.coords.speed != null ? p.coords.speed
         : last && pos.at > last.at ? Offline.hav(last.lat, last.lon, pos.lat, pos.lon) / ((pos.at - last.at) / 1000) : 0;
       last = pos; BS.pos = pos; bumpNote(); probeFeed(p);
+      // passing over a reported spot without a jolt: the road may be fixed (checked 3 s after the closest point)
+      if (BS.speed >= MIN_SPEED) for (const r of reportNear(pos.lat, pos.lon, 15)) {
+        if (voted.has(r.id) || BS.passing.has(r.id)) continue;
+        BS.passing.add(r.id);
+        const at = Date.now();
+        setTimeout(() => { BS.passing.delete(r.id); if (BS.on && BS.lastJolt < at - 2000) reportFixed(r, 'smooth'); }, 3000);
+      }
     }, () => { BS.pos = null; bumpNote(); }, { enableHighAccuracy: true, maximumAge: 2000 });
     addEventListener('devicemotion', onMotion);
     $('#bumpBtn').textContent = t('bumpStop'); $('#bumpBtn').setAttribute('aria-pressed', 'true');
@@ -1522,10 +1576,48 @@
   }
 
   const FAR = { car: 400, moto: 300, foot: 60 }, NEAR = { car: 70, moto: 50, foot: 15 };
+  /* Road problems on the route while navigating: each one is pinned on the map with a message, and
+     300 m before it (150 m walking) a banner and the voice say "Pothole ahead, slow down". */
+  const hazardLayer = L.layerGroup().addTo(map);
+  function navHazards(n) {
+    const c = n.route.coords;
+    n.hazards = [];
+    for (const r of photoReports()) {
+      const [la, lo] = r.pts[0];
+      let best = -1, bd = 30;
+      for (let i = 0; i < c.length; i++) { const d = Offline.hav(la, lo, c[i][0], c[i][1]); if (d < bd) { bd = d; best = i; } }
+      if (best >= 0) n.hazards.push({ r, along: n.cum[best] });
+    }
+    drawHazards(n);
+  }
+  function drawHazards(n) {
+    hazardLayer.clearLayers();
+    for (const h of n.hazards || []) {
+      if (h.along < n.along - 20) continue;                       // already passed
+      L.marker(h.r.pts[0], { keyboard: false, interactive: false, zIndexOffset: 600,
+        icon: L.divIcon({ className: 'tr-pin hz l' + (h.r.cat === 'pothole' ? 2 : 1), iconSize: [0, 0],
+          html: `<span><b>${esc(t(h.r.cat === 'pothole' ? 'hzPothole' : 'hzDamaged'))}</b>${esc(t('hzSlow'))}</span>` }) }).addTo(hazardLayer);
+    }
+  }
+  function checkHazards(n) {
+    const ahead = S.profile === 'foot' ? 150 : 300;
+    let changed = false;
+    for (const h of n.hazards || []) {
+      const d = h.along - n.along;
+      if (d < -20 && !h.passed) { h.passed = true; changed = true; }
+      if (d >= 0 && d <= ahead && !h.warned) {
+        h.warned = true;
+        const msg = t(h.r.cat === 'pothole' ? 'hzAheadPothole' : 'hzAheadDamaged', { d: fmtDist(Math.max(10, Math.round(d / 10) * 10)) });
+        banner(msg, 'warn', 7000); speak(msg);
+      }
+    }
+    if (changed) drawHazards(n);
+  }
   function startNav(sim) {
     if (!S.result) return;
     const route = S.result.routes[S.sel];
     S.nav = { lastFix: Date.now(), route, ...prepNav(route), idx: 0, along: 0, next: 1, said: {}, offCount: 0, sim, watch: null, timer: null };
+    navHazards(S.nav);
     document.body.classList.add('navigating');
     $('#navTop').hidden = false; $('#navBottom').hidden = false;
     $('#navVoiceBtn').setAttribute('aria-pressed', S.voice);
@@ -1557,6 +1649,7 @@
     clearInterval(n.timer);
     S.nav = null;
     if (!BS.on) probeEnd();
+    hazardLayer.clearLayers();
     if ($('#banner').classList.contains('change')) $('#banner').hidden = true;   // the change notice belongs to this trip
     document.body.classList.remove('navigating');
     $('#navTop').hidden = true; $('#navBottom').hidden = true;
@@ -1583,6 +1676,7 @@
         if (S.nav && S.result) {
           const route = S.result.routes[0]; S.sel = 0;
           Object.assign(S.nav, { route, ...prepNav(route), idx: 0, along: 0, next: 1, said: {}, offCount: 0, rerouting: false });
+          navHazards(S.nav);
           banner(t('rerouted'), 'change', 0);   // stays until the rider dismisses it
         }
         return;
@@ -1597,6 +1691,7 @@
       stopNav(); speak(t('arrived')); banner(t('arrived'), 'ok', 6000);
       return;
     }
+    checkHazards(n);
     const far = FAR[S.profile], near = NEAR[S.profile];
     if (toStep <= far && toStep > near * 2 && !n.said['far' + n.next]) {
       n.said['far' + n.next] = true;

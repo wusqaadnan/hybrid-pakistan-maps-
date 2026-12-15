@@ -12,7 +12,8 @@ Serves the web app and an API under /api:
   POST /api/traffic/probe               a phone's speed along its trip (anonymous, opt-in)
   GET  /api/traffic/live?bbox=          live traffic from users: slow and jammed spots, last 20 min
   GET  /api/reports?bbox=               shared photo reports (last 30 days)
-  POST /api/reports                     add a photo report
+  POST /api/reports                     add a road report (the same spot again confirms it)
+  POST /api/reports/{id}/fixed          the road there is fine now (2 users: the report goes)
   GET  /api/jobs                        12-hour background update: last and next run
   POST /api/jobs/roads                  run it now
 
@@ -179,6 +180,21 @@ def add_probe(p: ProbeIn, request: Request):
 def live_traffic(bbox: str):
     b = bbox_of(bbox)                     # all of Pakistan is allowed: at most 2000 spots come back
     return {"at": time.time() * 1000, "minutes": crowd.LIVE_MIN, "cells": crowd.live(b)}
+
+
+class FixedIn(BaseModel):
+    voter: str = Field(min_length=8, max_length=40)
+    how: str = Field(pattern="^(smooth|camera|button)$")
+
+
+@app.post("/api/reports/{rid}/fixed")
+def report_fixed(rid: str, f: FixedIn, request: Request):
+    try:
+        return reports.fixed(rid, f.voter, f.how, client=client_ip(request))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except PermissionError as e:
+        raise HTTPException(429, str(e))
 
 
 @app.get("/api/jobs")

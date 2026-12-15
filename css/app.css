@@ -510,6 +510,13 @@ html[lang="ur"] .tr-pin b { font-size: 13.5px; }
 .btn-link { border: 0; background: none; padding: 0; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; font: inherit; cursor: pointer; min-height: 24px; }
 .photo-mark { width: 14px !important; height: 14px !important; margin: -7px 0 0 -7px !important; background: var(--red); border: 2px solid var(--paper-2); outline: 1px solid var(--line); transform: rotate(45deg); }
 .photo-mark.damaged { background: var(--gold); }
+.pm-pop { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.tr-pin.hz span { border-inline-start-color: var(--red); }
+.tr-pin.hz.l1 span { border-inline-start-color: var(--gold); }
+.tr-pin.hz b::before { content: "⚠"; margin-inline-end: 5px; }
+.photo-mark.new { animation: mark-new 1.2s ease-out 6; }
+@keyframes mark-new { 0% { box-shadow: 0 0 0 0 var(--red); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@media (prefers-reduced-motion: reduce) { .photo-mark.new { animation: none; outline-width: 3px; } }
 html[lang="ur"] .photo-card { font-size: 15px; line-height: 2; }
 html[lang="ur"] .pc-bars li, html[lang="ur"] .pc-label { font-size: 15px; }
 @media (max-width: 760px) {
