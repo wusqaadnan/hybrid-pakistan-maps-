@@ -1,6 +1,6 @@
 # Saves the TomTom key for Hybrid Pakistan Maps, run by "TomTom Key Lagayein.bat".
 # 1. takes the key from the clipboard (copy it on developer.tomtom.com first), or asks for it
-# 2. checks it with TomTom (one traffic request for Lahore)
+# 2. checks it with TomTom (asks for one Lahore traffic tile)
 # 3. saves it in server\data\tomtom_key.txt (stays on this computer; server\data is never uploaded)
 # 4. restarts the website so the server uses it, and checks that live traffic is on
 $ErrorActionPreference = 'Stop'
@@ -10,7 +10,7 @@ $shape = '^[A-Za-z0-9]{20,64}$'
 
 function Test-Key($k) {
   try {
-    $u = "https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json?point=31.5204,74.3587&key=$k"
+    $u = "https://api.tomtom.com/traffic/map/4/tile/flow/relative0/12/2894/1670.png?key=$k"   # a Lahore traffic tile
     Invoke-WebRequest $u -UseBasicParsing -TimeoutSec 20 | Out-Null; return 'ok'
   } catch {
     $code = $_.Exception.Response.StatusCode.value__
