@@ -919,7 +919,7 @@
     if (liveLayer) { map.removeLayer(liveLayer); liveLayer = null; }
     clearInterval(liveTimer);
     clearInterval(crowdTimer); crowdLayer.clearLayers(); crowdCount = null;
-    if (on) { drawCrowd(); crowdTimer = setInterval(() => { drawCrowd(); routeLive.key = null; }, 60000); }
+    if (on) { drawCrowd(); crowdTimer = setInterval(() => { if (!document.hidden) { drawCrowd(); routeLive.key = null; } }, 30000); }
     if (on) {
       // TomTom has no live traffic for Pakistan (checked Dec 2026: Lahore, Karachi, Islamabad give empty
       // tiles and no incidents), so the estimate is always drawn; TomTom tiles go on top when a key is set,
@@ -1071,8 +1071,8 @@
     const ids = new Set(mine.map(r => r.serverId || r.id));
     return mine.concat(sharedReports.filter(r => !ids.has(r.id)));
   }
-  /* Other users' reports are fetched every minute, so a pothole someone reports shows up for everyone
-     within a minute. A new one in view or on your route also gives a message and a pulsing mark. */
+  /* Other users' reports are fetched every 20 s while driving (else every minute), so a pothole someone
+     reports shows up for everyone almost at once. A new one in view or on your route also gives a message and a pulsing mark. */
   let sharedSeen = null, justNew = new Set();
   async function loadShared() {
     if (!Backend.on) return;
@@ -1093,7 +1093,12 @@
     renderPhotoCard(); if (S.result) renderRoads();
     if (near.length) banner(near.length === 1 ? t('newReportOne', { c: t('inc_' + near[0].cat) }) : t('newReportMany', { n: num(near.length) }), 'warn', 8000);
   }
-  setInterval(loadShared, 60000);
+  // every 20 s while driving (navigation or the driving check), else every minute; not while the page is hidden
+  let sharedAt = 0;
+  setInterval(() => {
+    const every = S.nav || BS.on ? 20000 : 60000;
+    if (!document.hidden && Date.now() - sharedAt >= every - 500) { sharedAt = Date.now(); loadShared(); }
+  }, 5000);
   addEventListener('online', loadShared);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) loadShared(); });
   function drawPhotoMarks() {
