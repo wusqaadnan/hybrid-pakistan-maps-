@@ -216,7 +216,7 @@
   const canvas = L.canvas({ padding: 0.5 });
   const roadLayer = L.layerGroup();      // downloaded roads drawn offline
   const routeLayer = L.layerGroup().addTo(map);
-  let trafficLayer = null, trafficTimer = null;
+  let trafficLayer = null, trafficTimer = null, liveLayer = null, liveTimer = null;
   const incidentLayer = L.layerGroup().addTo(map);      // road problems along the route
   let roadTimer = null, roadSeq = 0, roadLive = null;   // roadLive: { loading } | { at, items, err, time }
 
@@ -501,6 +501,7 @@
     L.polyline(sel.coords, { color: css('route-casing'), weight: 9, opacity: .95, lineCap: 'butt', lineJoin: 'miter' }).addTo(routeLayer);
     L.polyline(sel.coords, { color: S.profile === 'foot' ? css('gold') : css('accent'), weight: S.profile === 'foot' ? 3 : 5, dashArray: S.profile === 'foot' ? '6 6' : null, lineCap: 'butt', lineJoin: 'miter' }).addTo(routeLayer);
     if (fit) map.fitBounds(L.latLngBounds(sel.coords), { padding: [40, 40] });
+    const jams = S.profile === 'foot' ? [] : drawRouteTraffic(sel.coords);
 
     // comparison
     const cards = ['foot', 'moto', 'car'].map(p => {
@@ -514,6 +515,9 @@
     $$('#compareCards .cmp').forEach(b => b.onclick = () => setProfile(b.dataset.p, true));
     const notes = [R.source === 'online' ? t('motoNoteOnline', { f: S.motoFactor.toFixed(2) }) : t('motoNoteOffline'), t('footNote')];
     if (S.traffic) notes.push(t('trafficEtaNote'));
+    if (S.profile !== 'foot') notes.push(jams.length
+      ? t('trRouteSum', { n: num(jams.length), m: fmtTime(jams.reduce((a, s) => a + s.extra, 0)) })
+      : t('trRouteNone'));
 
     // AI estimate: models trained in ml/ (neural network + linear regression), run in the browser
     const ai = sel.eta || (typeof ML !== 'undefined' && ML.ready ? ML.predict(sel, S.profile, S.motoFactor) : null);
@@ -725,45 +729,94 @@
   function updateTrafficMsg() {
     const m = $('#trafficMsg');
     if (!S.traffic) return;
-    if (!liveTraffic()) m.textContent = t('trafficEstimate');
-    else if (trafficError) m.textContent = t('trafficErr');
-    else if (trafficStamp) m.textContent = t('trafficUpdated', { t: trafficStamp.toLocaleTimeString(S.lang === 'ur' ? 'ur-PK' : 'en-PK', { hour: '2-digit', minute: '2-digit' }) });
-    $('#trafficCard').querySelector('.legend').hidden = liveTraffic() && trafficError;
+    m.textContent = t(liveTraffic() ? 'trafficNoPk' : 'trafficEstimate');
+    $('#trafficCard').querySelector('.legend').hidden = false;
   }
   /* Estimated traffic, used when there is no live provider (no TomTom key, or offline).
      Not live data: city roads are coloured by the usual rush of that hour in Pakistani cities
      (morning office/school 8-10, school closing 13-15, evening 17-20; Sunday lighter), scaled by
      city size and distance from the centre, and by road type (motorways jam least). */
   const RUSH = [.05, .03, .03, .03, .05, .1, .2, .4, .8, .8, .5, .45, .5, .75, .75, .55, .6, .85, .9, .85, .6, .45, .3, .15];
-  function estimatedTraffic() {
-    const base = PK.data.base, r1 = PK.data['roads-1'], r2 = PK.data['roads-2'];
-    if (!base || !r1) return null;
-    const now = new Date(), rush = RUSH[now.getHours()] * (now.getDay() === 0 ? .55 : 1);
-    const cities = base.places.filter(p => p[5] >= 1e5).map(([x, y, , , , pop]) =>
-      ({ x, y, R: (4 + 10 * Math.sqrt(pop / 1e6)) / 111, w: Math.min(1, .45 + .3 * Math.log10(pop / 1e5)) }));
-    const grid = new Map(), cell = (x, y) => Math.floor(x * 2) + ':' + Math.floor(y * 2);   // half-degree cells
-    for (const c of cities) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
-      const k = cell(c.x + i * .5, c.y + j * .5); grid.has(k) ? grid.get(k).push(c) : grid.set(k, [c]);
+  let cityGrid = null;
+  const cell = (x, y) => Math.floor(x * 2) + ':' + Math.floor(y * 2);   // half-degree cells
+  function cityPull(x, y) {                  // 0 outside cities, up to 1 in the centre of a big city
+    if (!cityGrid) {
+      const base = PK.data.base; if (!base) return 0;
+      cityGrid = new Map();
+      for (const [cx, cy, , , , pop] of base.places) {
+        if (!(pop >= 1e5)) continue;
+        const c = { x: cx, y: cy, R: (4 + 10 * Math.sqrt(pop / 1e6)) / 111, w: Math.min(1, .45 + .3 * Math.log10(pop / 1e5)) };
+        for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+          const k = cell(c.x + i * .5, c.y + j * .5); cityGrid.has(k) ? cityGrid.get(k).push(c) : cityGrid.set(k, [c]);
+        }
+      }
     }
-    const CLASS = [.45, .9, 1, .9, .75];                // motorway, trunk, primary, secondary, tertiary
+    let near = 0;
+    for (const c of cityGrid.get(cell(x, y)) || []) {
+      const d = Math.hypot((x - c.x) * Math.cos(y * Math.PI / 180), y - c.y);
+      if (d < c.R) near = Math.max(near, c.w * (1 - d / c.R));
+    }
+    return near;
+  }
+  const rushNow = (d = new Date()) => RUSH[d.getHours()] * (d.getDay() === 0 ? .55 : 1);
+  const jitterAt = (x, y) => .75 + .5 * ((Math.sin(x * 9301 + y * 4927) * 43758.5453) % 1 + 1) % 1;
+  const CLASS = [.45, .9, 1, .9, .75];                  // motorway, trunk, primary, secondary, tertiary
+  const levelOf = s => s < .5 ? 0 : s < .9 ? 1 : 2;     // free, moderate, heavy
+  function estimatedTraffic() {
+    const r1 = PK.data['roads-1'], r2 = PK.data['roads-2'];
+    if (!PK.data.base || !r1) return null;
+    const rush = rushNow();
     const lines = [[], [], []];                         // free, moderate, heavy
     for (const [cls, pts] of r1.concat(r2 || [])) for (let i = 1; i < pts.length; i++) {
-      const [x1, y1] = pts[i - 1], [x2, y2] = pts[i], mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-      let near = 0;
-      for (const c of grid.get(cell(mx, my)) || []) {
-        const d = Math.hypot((mx - c.x) * Math.cos(my * Math.PI / 180), my - c.y);
-        if (d < c.R) near = Math.max(near, c.w * (1 - d / c.R));
-      }
+      const [x1, y1] = pts[i - 1], [x2, y2] = pts[i];
+      const near = cityPull((x1 + x2) / 2, (y1 + y2) / 2);
       if (!near) continue;
-      const jitter = .75 + .5 * ((Math.sin(x1 * 9301 + y1 * 4927) * 43758.5453) % 1 + 1) % 1;
-      const s = rush * near * CLASS[cls] * jitter * 1.1;
-      lines[s < .4 ? 0 : s < .8 ? 1 : 2].push([[y1, x1], [y2, x2]]);
+      lines[levelOf(rush * near * CLASS[cls] * jitterAt(x1, y1) * 1.1)].push([[y1, x1], [y2, x2]]);
     }
     const r = L.canvas({ padding: 0.3 }), g = L.layerGroup();
     [['t-free', 2.5], ['gold', 3], ['red', 3.5]].forEach(([c, w], i) => {
       if (lines[i].length) L.polyline(lines[i], { renderer: r, interactive: false, color: css(c), weight: w, opacity: .9 }).addTo(g);
     });
     return g;
+  }
+  /* Traffic pins along the route: the route is cut into 500 m pieces, each gets the estimated level,
+     and every stretch of moderate or heavy traffic (400 m or more) gets a pinned message with its
+     length and the extra minutes it may cost (city speed 35 km/h; moderate 70%, heavy 45% of it).
+     A stretch is at most 2.5 km, so a long slow road gets a pin every few km. */
+  function routeTrafficStretches(coords) {
+    if (!PK.data.base || !coords || coords.length < 2) return [];
+    const rush = rushNow(), pieces = [];
+    let acc = 0, start = 0;
+    for (let i = 1; i < coords.length; i++) {
+      acc += Offline.hav(coords[i - 1][0], coords[i - 1][1], coords[i][0], coords[i][1]);
+      if (acc >= 500 || i === coords.length - 1) {
+        const m = coords[Math.floor((start + i) / 2)];
+        const s = rush * cityPull(m[1], m[0]) * CLASS[2] * jitterAt(m[1], m[0]) * 1.1;
+        pieces.push({ from: start, to: i, len: acc, level: levelOf(s) });
+        acc = 0; start = i;
+      }
+    }
+    const out = [];
+    for (const p of pieces) {
+      const last = out[out.length - 1];
+      if (p.level && last && last.to === p.from && last.len + p.len <= 2500) { last.to = p.to; last.len += p.len; last.level = Math.max(last.level, p.level); last.heavy += p.level === 2 ? p.len : 0; last.mod += p.level === 1 ? p.len : 0; }
+      else if (p.level) out.push({ ...p, heavy: p.level === 2 ? p.len : 0, mod: p.level === 1 ? p.len : 0 });
+    }
+    const v = 35 / 3.6;                                 // m/s
+    return out.filter(s => s.len >= 400).map(s => ({
+      ...s, at: coords[Math.floor((s.from + s.to) / 2)],
+      extra: s.mod / (v * .7) - s.mod / v + s.heavy / (v * .45) - s.heavy / v,    // seconds
+    }));
+  }
+  function drawRouteTraffic(coords) {
+    const st = routeTrafficStretches(coords);
+    for (const s of st) {
+      L.polyline(coords.slice(s.from, s.to + 1), { color: s.level === 2 ? css('red') : css('gold'), weight: 5, opacity: .95, interactive: false }).addTo(routeLayer);
+      L.marker(s.at, { keyboard: false, interactive: false, zIndexOffset: 500,
+        icon: L.divIcon({ className: 'tr-pin l' + s.level, iconSize: [0, 0],
+          html: `<span><b>${esc(t(s.level === 2 ? 'trPinHeavy' : 'trPinMod'))}</b>${esc(t('trPinInfo', { d: fmtDist(s.len), m: fmtTime(s.extra) }))}</span>` }) }).addTo(routeLayer);
+    }
+    return st;
   }
   function setTraffic(on) {
     S.traffic = on;
@@ -772,10 +825,15 @@
     clearInterval(trafficTimer);
     if (trafficLayer) { map.removeLayer(trafficLayer); trafficLayer = null; }
     trafficError = false;
-    if (on && !liveTraffic()) {
+    if (liveLayer) { map.removeLayer(liveLayer); liveLayer = null; }
+    clearInterval(liveTimer);
+    if (on) {
+      // TomTom has no live traffic for Pakistan (checked Dec 2026: Lahore, Karachi, Islamabad give empty
+      // tiles and no incidents), so the estimate is always drawn; TomTom tiles go on top when a key is set,
+      // so real data shows up by itself if TomTom ever covers Pakistan.
       const draw = async () => {
         await pkFile('roads-2').catch(() => null);
-        if (!S.traffic || liveTraffic()) return;
+        if (!S.traffic) return;
         const old = trafficLayer; trafficLayer = estimatedTraffic();
         if (trafficLayer) trafficLayer.addTo(map);
         if (old) map.removeLayer(old);
@@ -790,8 +848,8 @@
       const make = () => L.tileLayer(tiles(), { maxZoom: 19, opacity: .85, zIndex: 5 })
         .on('tileerror', () => { trafficError = true; updateTrafficMsg(); })
         .on('load', () => { trafficStamp = new Date(); trafficError = false; updateTrafficMsg(); });
-      trafficLayer = make().addTo(map);
-      trafficTimer = setInterval(() => { const old = trafficLayer; trafficLayer = make().addTo(map); setTimeout(() => map.removeLayer(old), 1500); }, 120000);
+      liveLayer = make().addTo(map);
+      liveTimer = setInterval(() => { const old = liveLayer; liveLayer = make().addTo(map); setTimeout(() => map.removeLayer(old), 1500); }, 120000);
     }
     updateTrafficMsg();
     if (S.result) renderResult(false);
@@ -863,7 +921,8 @@
       else { notes.push(t('rcErr', { msg: roadLive.err || '' })); note.className = 'note warn'; }
       if (roadLive.time) {
         const d = roadLive.time.delay;
-        delay.textContent = t(d >= 60 ? 'rcDelay' : 'rcNoDelay', { d: fmtTime(d), total: fmtTime(roadLive.time.total) });
+        // TomTom answers 'no delay' for Pakistani roads because it has no traffic data there, so only a real delay is shown
+        delay.textContent = d >= 60 ? t('rcDelay', { d: fmtTime(d), total: fmtTime(roadLive.time.total) }) : '';
         delay.className = 'rc-delay' + (d >= 300 ? ' bad' : '');
         delay.hidden = false;
       }

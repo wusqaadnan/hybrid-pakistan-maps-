@@ -442,6 +442,17 @@ body.is-offline .base-tiles { opacity: .5; }
   text-shadow: 0 0 3px var(--map-land), 0 0 3px var(--map-land), 0 0 2px var(--map-land); }
 .pk-city span { left: 7px; top: -8px; }
 .pk-prov span { transform: translate(-50%, -50%); color: var(--ink-3); font-weight: 700; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+/* traffic pins on the route: a small pinned message, red for heavy, gold for some */
+.tr-pin span { position: absolute; left: 0; bottom: 6px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 1px;
+  white-space: nowrap; padding: 4px 8px; background: var(--paper); border: 1px solid var(--line); border-inline-start: 4px solid var(--gold);
+  font: 500 11px/1.3 var(--latin); color: var(--ink-2); box-shadow: 0 2px 6px var(--drop); }
+.tr-pin span::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; margin-left: -5px;
+  background: var(--paper); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg); }
+.tr-pin b { font-weight: 700; font-size: 11.5px; color: var(--ink); }
+.tr-pin.l2 span { border-inline-start-color: var(--red); }
+.tr-pin.l2 b { color: var(--red); }
+html[lang="ur"] .tr-pin span { font-family: var(--urdu); font-size: 13px; line-height: 1.8; }
+html[lang="ur"] .tr-pin b { font-size: 13.5px; }
 /* district + mohalla names (above the online tiles): English with Urdu under it */
 .pk-dist span, .pk-area span { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center;
   white-space: nowrap; text-align: center; line-height: 1.15;
