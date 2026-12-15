@@ -485,6 +485,13 @@ body.is-offline .base-tiles { opacity: .5; }
 .pc-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .pc-actions[hidden] { display: none; }
 .pc-mine { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; border-top: 1px solid var(--rule); padding-top: 6px; }
+/* automatic check: camera + jolt sensor */
+.pc-auto { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--rule); padding-top: 8px; }
+.pc-auto .btn { align-self: flex-start; }
+.pc-auto .btn[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: var(--on-red); }
+.pc-auto video { width: 100%; max-height: 160px; object-fit: cover; border: 1px solid var(--line); background: #000; }
+.pc-auto video[hidden] { display: none; }
+.pc-auto .note { margin: 0; }
 .btn-link { border: 0; background: none; padding: 0; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; font: inherit; cursor: pointer; min-height: 24px; }
 .photo-mark { width: 14px !important; height: 14px !important; margin: -7px 0 0 -7px !important; background: var(--red); border: 2px solid var(--paper-2); outline: 1px solid var(--line); transform: rotate(45deg); }
 .photo-mark.damaged { background: var(--gold); }

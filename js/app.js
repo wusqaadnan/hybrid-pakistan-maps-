@@ -982,8 +982,8 @@
     img.src = URL.createObjectURL(f);
     e.target.value = '';
   };
-  function savePhotoReport(lat, lon) {
-    const r = photoLast; if (!r) return;
+  function savePhotoReport(lat, lon, auto) {
+    const r = auto || photoLast; if (!r) return;
     const now = Date.now();
     const list = [{ id: 'photo-' + now, photo: true, cat: r.label, conf: r.conf, mag: 0, desc: '', from: '', to: '', delay: 0, length: 0,
       reported: now, seen: now, pts: [[+lat.toFixed(6), +lon.toFixed(6)]] }, ...photoReports()].slice(0, 200);
@@ -994,6 +994,7 @@
         .then(saved => { const l = store.get(PHOTO_KEY, []); if (l[0] && l[0].id === list[0].id) { l[0].serverId = saved.id; store.set(PHOTO_KEY, l); } loadShared(); })
         .catch(() => { /* kept on this device */ });
     }
+    if (auto) { drawPhotoMarks(); if (S.result) renderRoads(); return; }
     photoLast = null;
     $('#photoBody').hidden = true; $('#photoActions').hidden = true;
     renderPhotoCard();
@@ -1007,6 +1008,158 @@
     catch (err) { banner(String(err), 'warn'); }
   };
   $('#photoCentre').onclick = () => { const c = map.getCenter(); savePhotoReport(c.lat, c.lng); };
+
+  /* ---------- automatic road check: the camera stays on (phone on the dashboard / in hand), a frame is
+     checked by the same CNN every few seconds, and a pothole or damaged road seen in 2 frames in a row
+     (each at least 75% sure) is saved at the GPS position by itself. The same problem within 30 m in
+     the last 2 minutes is not saved twice. Frames are never stored or uploaded, only the result. */
+  const AUTO_MIN_CONF = 0.75, AUTO_GAP_MS = 1500;
+  const AS = { on: false, stream: null, watch: null, pos: null, checked: 0, saved: 0, prev: null, recent: [] };
+  function autoScanNote(extra) {
+    $('#autoScanNote').textContent = AS.on
+      ? t('autoScanRun', { n: num(AS.checked), s: num(AS.saved) }) + (AS.pos ? '' : ' ' + t('autoScanNoGps')) + (extra ? ' ' + extra : '')
+      : (extra || t('autoScanInfo'));
+  }
+  async function classifyFrame(canvas) {
+    if (Backend.cv) {
+      try {
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.85));
+        const fd = new FormData(); fd.append('photo', blob, 'frame.jpg');
+        return await Backend.json('cv/classify', { method: 'POST', body: fd });
+      } catch { /* fall back to the phone */ }
+    }
+    return CV.classify(canvas);
+  }
+  async function autoScanLoop() {
+    const v = $('#autoScanVideo'), c = document.createElement('canvas');
+    while (AS.on) {
+      if (v.videoWidth) {
+        c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext('2d').drawImage(v, 0, 0);
+        let r = null;
+        try { r = await classifyFrame(c); } catch { r = null; }
+        if (!AS.on) break;
+        if (r) {
+          AS.checked++;
+          const bad = r.label !== 'normal' && r.conf >= AUTO_MIN_CONF;
+          let msg = t('autoScanLast', { c: t('cls_' + r.label), p: Math.round(r.conf * 100) });
+          if (bad && AS.prev === r.label && AS.pos) {
+            const now = Date.now(), { lat, lon } = AS.pos;
+            AS.recent = AS.recent.filter(q => now - q.at < 120000);
+            const dup = AS.recent.some(q => q.cat === r.label && Offline.hav(q.lat, q.lon, lat, lon) < 30);
+            if (!dup) {
+              savePhotoReport(lat, lon, r);
+              AS.recent.push({ cat: r.label, lat, lon, at: now }); AS.saved++;
+              msg = t('autoScanSavedOne', { c: t('cls_' + r.label) });
+              renderPhotoCard();
+            }
+          }
+          AS.prev = bad ? r.label : null;
+          autoScanNote(msg);
+        }
+      }
+      await new Promise(res => setTimeout(res, AUTO_GAP_MS));
+    }
+  }
+  async function autoScanStart() {
+    if (typeof CV === 'undefined' || !CV.ready) { autoScanNote(t('photoNoModel')); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { autoScanNote(t('autoScanNoCam')); return; }
+    try {
+      AS.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 640 } }, audio: false });
+    } catch { autoScanNote(t('autoScanNoCam')); return; }
+    const v = $('#autoScanVideo'); v.srcObject = AS.stream; v.hidden = false; await v.play().catch(() => {});
+    Object.assign(AS, { on: true, checked: 0, saved: 0, prev: null, pos: null });
+    if (navigator.geolocation) AS.watch = navigator.geolocation.watchPosition(
+      p => { AS.pos = { lat: p.coords.latitude, lon: p.coords.longitude }; },
+      () => { AS.pos = null; autoScanNote(); }, { enableHighAccuracy: true, maximumAge: 5000 });
+    $('#autoScanBtn').textContent = t('autoScanStop'); $('#autoScanBtn').setAttribute('aria-pressed', 'true');
+    autoScanNote();
+    autoScanLoop();
+  }
+  function autoScanStop() {
+    const wasOn = AS.on;
+    AS.on = false;
+    if (AS.stream) AS.stream.getTracks().forEach(tr => tr.stop());
+    AS.stream = null;
+    if (AS.watch != null) navigator.geolocation.clearWatch(AS.watch);
+    AS.watch = null;
+    const v = $('#autoScanVideo'); v.srcObject = null; v.hidden = true;
+    $('#autoScanBtn').textContent = t('autoScanStart'); $('#autoScanBtn').setAttribute('aria-pressed', 'false');
+    autoScanNote(wasOn ? t('autoScanDone', { n: num(AS.checked), s: num(AS.saved) }) : '');
+  }
+  /* ---------- automatic road check without the camera: phone motion sensor + GPS ----------
+     A pothole gives the phone a sharp jolt; a broken road gives many small ones. While you drive
+     (GPS speed at least 11 km/h, so picking up the phone at a stop does not count):
+       - one jolt above 0.7 g          -> pothole, saved at the GPS position
+       - shaking above 0.22 g (RMS) for 4 seconds -> damaged road
+     The same problem within 30 m (pothole) or 60 m (damaged) in the last 2 minutes is not saved twice. */
+  const JOLT = 7, ROUGH_RMS = 2.2, MIN_SPEED = 3;        // m/s², m/s², m/s
+  const BS = { on: false, watch: null, pos: null, speed: 0, base: 9.81, win: [], lastJolt: 0, lastRough: 0, saved: 0, events: 0, recent: [] };
+  function bumpNote(extra) {
+    $('#bumpNote').textContent = BS.on
+      ? t('bumpRun', { s: num(BS.saved), v: num(Math.round(BS.speed * 3.6)) }) + (BS.pos ? '' : ' ' + t('autoScanNoGps')) + (extra ? ' ' + extra : '')
+      : (extra || t('bumpInfo'));
+  }
+  function bumpSave(cat, conf, minGap) {
+    const now = Date.now(); if (!BS.pos) return;
+    const { lat, lon } = BS.pos;
+    BS.recent = BS.recent.filter(q => now - q.at < 120000);
+    if (BS.recent.some(q => q.cat === cat && Offline.hav(q.lat, q.lon, lat, lon) < minGap)) return;
+    savePhotoReport(lat, lon, { label: cat, conf });
+    BS.recent.push({ cat, lat, lon, at: now }); BS.saved++;
+    renderPhotoCard();
+    bumpNote(t('autoScanSavedOne', { c: t('cls_' + cat) }));
+  }
+  function onMotion(e) {
+    const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+    BS.events++;
+    const m = Math.hypot(a.x, a.y, a.z);
+    BS.base += (m - BS.base) * 0.02;                     // slow average = gravity + phone holder
+    const dev = Math.abs(m - BS.base), now = Date.now();
+    BS.win.push([now, dev]); while (BS.win.length && now - BS.win[0][0] > 4000) BS.win.shift();
+    if (BS.speed < MIN_SPEED) return;
+    if (dev > JOLT && now - BS.lastJolt > 1500) {
+      BS.lastJolt = now;
+      bumpSave('pothole', Math.min(0.99, 0.6 + (dev - JOLT) / 20), 30);
+    } else if (now - BS.lastRough > 4000 && BS.win.length > 20 && now - BS.win[0][0] > 3500) {
+      // shaking most of the time, not one or two jolts: big jolts are capped, and 40% of the samples must shake
+      const rms = Math.sqrt(BS.win.reduce((s, [, d]) => s + Math.min(d, 4) ** 2, 0) / BS.win.length);
+      const share = BS.win.filter(([, d]) => d > 1.5).length / BS.win.length;
+      if (rms > ROUGH_RMS && share >= 0.4) { BS.lastRough = now; bumpSave('damaged', Math.min(0.95, 0.5 + share / 2), 60); }
+    }
+  }
+  async function bumpStart() {
+    if (typeof DeviceMotionEvent === 'undefined' || !navigator.geolocation) { bumpNote(t('bumpNoSensor')); return; }
+    // iPhone (and newer Chrome) ask first; if the answer is no, no motion arrives and the 3-second check below says so
+    if (typeof DeviceMotionEvent.requestPermission === 'function') { try { await DeviceMotionEvent.requestPermission(); } catch { /* checked below */ } }
+    Object.assign(BS, { on: true, pos: null, speed: 0, base: 9.81, win: [], saved: 0, events: 0 });
+    let last = null;
+    BS.watch = navigator.geolocation.watchPosition(p => {
+      const pos = { lat: p.coords.latitude, lon: p.coords.longitude, at: p.timestamp };
+      BS.speed = p.coords.speed != null ? p.coords.speed
+        : last && pos.at > last.at ? Offline.hav(last.lat, last.lon, pos.lat, pos.lon) / ((pos.at - last.at) / 1000) : 0;
+      last = pos; BS.pos = pos; bumpNote();
+    }, () => { BS.pos = null; bumpNote(); }, { enableHighAccuracy: true, maximumAge: 2000 });
+    addEventListener('devicemotion', onMotion);
+    $('#bumpBtn').textContent = t('bumpStop'); $('#bumpBtn').setAttribute('aria-pressed', 'true');
+    bumpNote();
+    setTimeout(() => { if (BS.on && !BS.events) { bumpStop(); bumpNote(t('bumpNoSensor')); } }, 3000);
+  }
+  function bumpStop() {
+    const wasOn = BS.on;
+    BS.on = false;
+    removeEventListener('devicemotion', onMotion);
+    if (BS.watch != null) navigator.geolocation.clearWatch(BS.watch);
+    BS.watch = null;
+    $('#bumpBtn').textContent = t('bumpStart'); $('#bumpBtn').setAttribute('aria-pressed', 'false');
+    bumpNote(wasOn ? t('bumpDone', { s: num(BS.saved) }) : '');
+  }
+  $('#bumpBtn').onclick = () => (BS.on ? bumpStop() : bumpStart());
+  bumpNote();
+
+  $('#autoScanBtn').onclick = () => (AS.on ? autoScanStop() : autoScanStart());
+  $('#photoClose').addEventListener('click', autoScanStop);
+  autoScanNote();
   $('#photoClear').onclick = () => { store.set(PHOTO_KEY, []); renderPhotoCard(); if (S.result) renderRoads(); };
 
 

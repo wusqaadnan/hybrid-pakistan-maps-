@@ -244,6 +244,15 @@
           <button type="button" class="btn btn-small" id="photoCentre" data-i18n="photoCentre">Report at map centre</button>
         </div>
         <p class="note" id="photoNote"></p>
+        <div class="pc-auto">
+          <button type="button" class="btn btn-small btn-primary" id="autoScanBtn" aria-pressed="false" data-i18n="autoScanStart">Auto check with camera</button>
+          <video id="autoScanVideo" muted playsinline hidden></video>
+          <p class="note" id="autoScanNote" aria-live="polite"></p>
+        </div>
+        <div class="pc-auto">
+          <button type="button" class="btn btn-small btn-primary" id="bumpBtn" aria-pressed="false" data-i18n="bumpStart">Auto check while driving (no camera)</button>
+          <p class="note" id="bumpNote" aria-live="polite"></p>
+        </div>
         <p class="note pc-mine"><span id="photoCount"></span> <button type="button" class="btn-link" id="photoClear" data-i18n="photoClear">Clear my reports</button></p>
       </div>
 
