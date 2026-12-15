@@ -1,6 +1,6 @@
 /* Service worker: keeps the app shell available offline and caches map tiles
    the user has already viewed (no bulk tile downloading, per the OSM tile policy). */
-const SHELL = 'hpm-shell-v17';
+const SHELL = 'hpm-shell-v18';
 const TILES = 'hpm-tiles-v3';
 const MAX_TILES = 3000;
 const SHELL_FILES = [

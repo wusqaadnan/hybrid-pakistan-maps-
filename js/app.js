@@ -1618,6 +1618,9 @@
     const route = S.result.routes[S.sel];
     S.nav = { lastFix: Date.now(), route, ...prepNav(route), idx: 0, along: 0, next: 1, said: {}, offCount: 0, sim, watch: null, timer: null };
     navHazards(S.nav);
+    // by car or motorcycle the jolt check runs by itself for the whole trip: potholes are found and
+    // fixed roads noticed without pressing anything (phones only; a laptop has no motion sensor)
+    if (!sim && S.profile !== 'foot' && !BS.on) { BS.auto = true; bumpStart(); }
     document.body.classList.add('navigating');
     $('#navTop').hidden = false; $('#navBottom').hidden = false;
     $('#navVoiceBtn').setAttribute('aria-pressed', S.voice);
@@ -1650,6 +1653,7 @@
     S.nav = null;
     if (!BS.on) probeEnd();
     hazardLayer.clearLayers();
+    if (BS.auto) { BS.auto = false; if (BS.on) bumpStop(); }
     if ($('#banner').classList.contains('change')) $('#banner').hidden = true;   // the change notice belongs to this trip
     document.body.classList.remove('navigating');
     $('#navTop').hidden = true; $('#navBottom').hidden = true;
