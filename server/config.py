@@ -11,7 +11,19 @@ HOST = os.environ.get("HPM_HOST", "127.0.0.1")
 PORT = int(os.environ.get("HPM_PORT", "8000"))
 
 # TomTom key lives on the server only: the browser never sees it.
-TOMTOM_KEY = os.environ.get("TOMTOM_KEY", "").strip()
+# From the TOMTOM_KEY environment variable, or else from server/data/tomtom_key.txt
+# (written by "TomTom Key Lagayein.bat"; server/data is never uploaded to GitHub).
+KEY_FILE = DATA / "tomtom_key.txt"
+
+
+def _read_key_file():
+    try:
+        return KEY_FILE.read_text(encoding="utf-8-sig").strip()
+    except OSError:
+        return ""
+
+
+TOMTOM_KEY = os.environ.get("TOMTOM_KEY", "").strip() or _read_key_file()
 
 # Generic client name for the public services (their usage policies ask for one)
 USER_AGENT = "HybridPakistanMaps/1.0 (student project server)"
