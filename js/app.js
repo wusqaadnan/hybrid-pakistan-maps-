@@ -84,12 +84,18 @@
   map.createPane('pkBase').style.zIndex = 150;        // tiles are 200
   map.createPane('pkLabels').style.zIndex = 160;
   map.getPane('pkLabels').style.pointerEvents = 'none';
+  // district and mohalla names sit ABOVE the online tiles (which are 200), below routes (400)
+  map.createPane('pkAreas').style.zIndex = 380;
+  map.getPane('pkAreas').style.pointerEvents = 'none';
   const PK = { files: {}, data: {} };
   // A failed download is forgotten, so the next call tries again (the map never stays empty).
   const pkFile = name => PK.files[name] || (PK.files[name] = fetch('data/pk/' + name + '.json')
     .then(r => r.ok ? r.json() : null).catch(() => null)
     .then(d => { if (!d) delete PK.files[name]; return (PK.data[name] = d); }));
   const pkShapes = L.layerGroup().addTo(map), pkMinor = L.layerGroup(), pkText = L.layerGroup().addTo(map);
+  const pkAreaText = L.layerGroup().addTo(map);
+  // a name in English and, under it, in Urdu (when OpenStreetMap has the Urdu name)
+  const twoNames = (en, ur) => `<b>${esc(en)}</b>${ur ? `<b lang="ur">${esc(ur)}</b>` : ''}`;
   let pkRenderer = null;
   const ll = pts => pts.map(([x, y]) => [y, x]);
   function pkRoads(rows, cls, style) {       // one multi-line per road class: fast on canvas
@@ -154,6 +160,54 @@
       if (n && b.contains(c)) L.marker(c, { pane: 'pkLabels', interactive: false, keyboard: false,
         icon: L.divIcon({ className: 'pk-prov', iconSize: [0, 0], html: `<span${ur && f.properties.u ? ' lang="ur"' : ''}>${esc(n)}</span>` }) }).addTo(pkText);
     }
+    pkAreasInView();
+  }
+  // District names (zoom 8-10) and mohalla names (suburbs from zoom 12, smaller ones from 13 and 14),
+  // from data/pk/areas.json (tools/build_pk_areas.py). Both English and Urdu are written.
+  const pkDistrictCentre = [];
+  async function pkAreasInView() {
+    const base = PK.data.base; if (!base) return;
+    const z = map.getZoom(), b = map.getBounds().pad(0.05), out = [];
+    if (z >= 8 && z <= 10) base.districts.features.forEach((f, i) => {
+      const c = pkDistrictCentre[i] || (pkDistrictCentre[i] = L.geoJSON(f).getBounds().getCenter());
+      if (f.properties.n && b.contains(c)) out.push([c, 'pk-dist', twoNames(f.properties.n, f.properties.u)]);
+    });
+    if (z >= 12) {
+      const a = await pkFile('areas');
+      if (map.getZoom() !== z) return;          // zoomed again while loading
+      if (a) {
+        const min = { 2: 12, 1: 13, 0: 14 };
+        // biggest first; a name that would overlap one already placed is left out (zoom in to see it)
+        const boxes = [];
+        a.areas.filter(r => z >= min[r[2]] && b.contains([r[1], r[0]]))
+          .sort((p, q) => q[2] - p[2] || q[3].length - p[3].length).forEach(r => {
+            if (boxes.length >= 160) return;
+            const pt = map.latLngToContainerPoint([r[1], r[0]]);
+            const w = Math.max(r[3].length * 6.3, r[4] ? r[4].length * 6.5 : 0) / 2 + 4, h = r[4] ? 17 : 9;
+            const box = [pt.x - w, pt.y - h, pt.x + w, pt.y + h];
+            if (boxes.some(q => box[0] < q[2] && q[0] < box[2] && box[1] < q[3] && q[1] < box[3])) return;
+            boxes.push(box);
+            out.push([[r[1], r[0]], 'pk-area r' + r[2], twoNames(r[3], r[4])]);
+          });
+      }
+    }
+    pkAreaText.clearLayers();
+    for (const [at, cls, html] of out) L.marker(at, { pane: 'pkAreas', interactive: false, keyboard: false,
+      icon: L.divIcon({ className: cls, iconSize: [0, 0], html: `<span>${html}</span>` }) }).addTo(pkAreaText);
+  }
+  // Search inside the built-in mohalla list (works online and offline): "Gulberg" → "Gulberg · Lahore District"
+  async function areaMatches(q) {
+    const a = await pkFile('areas'); if (!a) return [];
+    const k = q.toLocaleLowerCase(), hits = [];
+    for (const r of a.areas) {
+      const en = r[3].toLocaleLowerCase();
+      if (en.includes(k) || (r[4] && r[4].includes(q))) hits.push([en === k || r[4] === q ? 0 : en.startsWith(k) ? 1 : 2, r]);
+    }
+    hits.sort((p, q2) => p[0] - q2[0] || q2[1][2] - p[1][2]);
+    return hits.slice(0, 6).map(([, r]) => {
+      const d = a.districts[r[5]], dn = d ? (S.lang === 'ur' && d[1] ? d[1] : d[0]) : '';
+      return { lat: r[1], lon: r[0], label: r[3], labelUr: r[4] || null, sub: t('mohalla') + (dn ? ' · ' + dn : '') };
+    });
   }
   let pkMoveTimer = null;
   map.on('moveend', () => { clearTimeout(pkMoveTimer); pkMoveTimer = setTimeout(() => { pkMinorLayer().catch(() => {}); pkLabelsInView().catch(() => {}); }, 120); });
@@ -224,7 +278,7 @@
     if (!q) return;
     list.hidden = false;
     list.innerHTML = `<li class="muted">${esc(t('searching'))}</li>`;
-    let items = savedMatches(q);
+    let items = savedMatches(q).concat(await areaMatches(q).catch(() => []));
     try {
       if (S.mode === 'online') {
         // Nominatim policy: max 1 request per second, no autocomplete
@@ -667,14 +721,49 @@
 
   /* ---------- traffic ---------- */
   let trafficStamp = null, trafficError = false;
+  const liveTraffic = () => S.mode === 'online' && hasTraffic();
   function updateTrafficMsg() {
     const m = $('#trafficMsg');
     if (!S.traffic) return;
-    if (S.mode === 'offline') m.textContent = t('trafficOffline');
-    else if (!hasTraffic()) m.textContent = t('trafficUnavailable');
+    if (!liveTraffic()) m.textContent = t('trafficEstimate');
     else if (trafficError) m.textContent = t('trafficErr');
     else if (trafficStamp) m.textContent = t('trafficUpdated', { t: trafficStamp.toLocaleTimeString(S.lang === 'ur' ? 'ur-PK' : 'en-PK', { hour: '2-digit', minute: '2-digit' }) });
-    $('#trafficCard').querySelector('.legend').hidden = !(hasTraffic() && S.mode === 'online' && !trafficError);
+    $('#trafficCard').querySelector('.legend').hidden = liveTraffic() && trafficError;
+  }
+  /* Estimated traffic, used when there is no live provider (no TomTom key, or offline).
+     Not live data: city roads are coloured by the usual rush of that hour in Pakistani cities
+     (morning office/school 8-10, school closing 13-15, evening 17-20; Sunday lighter), scaled by
+     city size and distance from the centre, and by road type (motorways jam least). */
+  const RUSH = [.05, .03, .03, .03, .05, .1, .2, .4, .8, .8, .5, .45, .5, .75, .75, .55, .6, .85, .9, .85, .6, .45, .3, .15];
+  function estimatedTraffic() {
+    const base = PK.data.base, r1 = PK.data['roads-1'], r2 = PK.data['roads-2'];
+    if (!base || !r1) return null;
+    const now = new Date(), rush = RUSH[now.getHours()] * (now.getDay() === 0 ? .55 : 1);
+    const cities = base.places.filter(p => p[5] >= 1e5).map(([x, y, , , , pop]) =>
+      ({ x, y, R: (4 + 10 * Math.sqrt(pop / 1e6)) / 111, w: Math.min(1, .45 + .3 * Math.log10(pop / 1e5)) }));
+    const grid = new Map(), cell = (x, y) => Math.floor(x * 2) + ':' + Math.floor(y * 2);   // half-degree cells
+    for (const c of cities) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const k = cell(c.x + i * .5, c.y + j * .5); grid.has(k) ? grid.get(k).push(c) : grid.set(k, [c]);
+    }
+    const CLASS = [.45, .9, 1, .9, .75];                // motorway, trunk, primary, secondary, tertiary
+    const lines = [[], [], []];                         // free, moderate, heavy
+    for (const [cls, pts] of r1.concat(r2 || [])) for (let i = 1; i < pts.length; i++) {
+      const [x1, y1] = pts[i - 1], [x2, y2] = pts[i], mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      let near = 0;
+      for (const c of grid.get(cell(mx, my)) || []) {
+        const d = Math.hypot((mx - c.x) * Math.cos(my * Math.PI / 180), my - c.y);
+        if (d < c.R) near = Math.max(near, c.w * (1 - d / c.R));
+      }
+      if (!near) continue;
+      const jitter = .75 + .5 * ((Math.sin(x1 * 9301 + y1 * 4927) * 43758.5453) % 1 + 1) % 1;
+      const s = rush * near * CLASS[cls] * jitter * 1.1;
+      lines[s < .4 ? 0 : s < .8 ? 1 : 2].push([[y1, x1], [y2, x2]]);
+    }
+    const r = L.canvas({ padding: 0.3 }), g = L.layerGroup();
+    [['t-free', 2.5], ['gold', 3], ['red', 3.5]].forEach(([c, w], i) => {
+      if (lines[i].length) L.polyline(lines[i], { renderer: r, interactive: false, color: css(c), weight: w, opacity: .9 }).addTo(g);
+    });
+    return g;
   }
   function setTraffic(on) {
     S.traffic = on;
@@ -683,7 +772,18 @@
     clearInterval(trafficTimer);
     if (trafficLayer) { map.removeLayer(trafficLayer); trafficLayer = null; }
     trafficError = false;
-    if (on && S.mode === 'online' && hasTraffic()) {
+    if (on && !liveTraffic()) {
+      const draw = async () => {
+        await pkFile('roads-2').catch(() => null);
+        if (!S.traffic || liveTraffic()) return;
+        const old = trafficLayer; trafficLayer = estimatedTraffic();
+        if (trafficLayer) trafficLayer.addTo(map);
+        if (old) map.removeLayer(old);
+        updateTrafficMsg();
+      };
+      draw(); trafficTimer = setInterval(draw, 10 * 60000);   // the hour changes, so redraw every 10 minutes
+    }
+    if (on && liveTraffic()) {
       const tiles = () => S.trafficKey
         ? `https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=${encodeURIComponent(S.trafficKey)}&t=${Date.now()}`
         : `api/traffic/tile/{z}/{x}/{y}.png?t=${Date.now()}`;          // through the Python server

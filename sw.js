@@ -1,6 +1,6 @@
 /* Service worker: keeps the app shell available offline and caches map tiles
    the user has already viewed (no bulk tile downloading, per the OSM tile policy). */
-const SHELL = 'hpm-shell-v12';
+const SHELL = 'hpm-shell-v13';
 const TILES = 'hpm-tiles-v3';
 const MAX_TILES = 3000;
 const SHELL_FILES = [
@@ -9,7 +9,7 @@ const SHELL_FILES = [
   'js/vendor/leaflet/leaflet.js', 'js/vendor/leaflet/leaflet.css', 'js/vendor/leaflet/images/layers.png', 'js/vendor/leaflet/images/layers-2x.png',
   'js/vendor/leaflet/images/marker-icon.png', 'js/vendor/leaflet/images/marker-icon-2x.png', 'js/vendor/leaflet/images/marker-shadow.png',
   // the whole built-in map of Pakistan, stored on install so it works offline from the first visit
-  'data/pk/base.json', 'data/pk/roads-1.json', 'data/pk/roads-2.json', 'data/pk/places.json',
+  'data/pk/base.json', 'data/pk/roads-1.json', 'data/pk/roads-2.json', 'data/pk/places.json', 'data/pk/areas.json',
 ];
 
 self.addEventListener('install', e => {

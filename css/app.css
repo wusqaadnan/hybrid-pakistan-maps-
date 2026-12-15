@@ -442,6 +442,19 @@ body.is-offline .base-tiles { opacity: .5; }
   text-shadow: 0 0 3px var(--map-land), 0 0 3px var(--map-land), 0 0 2px var(--map-land); }
 .pk-city span { left: 7px; top: -8px; }
 .pk-prov span { transform: translate(-50%, -50%); color: var(--ink-3); font-weight: 700; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+/* district + mohalla names (above the online tiles): English with Urdu under it */
+.pk-dist span, .pk-area span { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center;
+  white-space: nowrap; text-align: center; line-height: 1.15;
+  text-shadow: 0 0 3px var(--map-land), 0 0 3px var(--map-land), 0 0 2px var(--map-land), 0 0 1px var(--map-land); }
+.pk-dist b, .pk-area b { font: 600 11px/1.2 var(--latin); }
+.pk-dist b[lang="ur"], .pk-area b[lang="ur"] { font-family: var(--urdu); font-weight: 500; font-size: 12.5px; line-height: 1.7; }
+.pk-dist b { color: var(--ink-3); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 10.5px; }
+.pk-dist b[lang="ur"] { letter-spacing: 0; text-transform: none; }
+.pk-area b { color: var(--ink-2); font-style: italic; }
+.pk-area.r2 b { color: var(--accent-deep); }
+.pk-area b[lang="ur"] { font-style: normal; }
+.pk-area.r2 b { font-size: 12px; font-weight: 700; }
+.pk-area.r0 b { font-size: 10.5px; font-weight: 500; }
 .pk-city span:lang(ur), .pk-prov span:lang(ur) { font-family: var(--urdu); font-size: 14px; line-height: 1.9; letter-spacing: 0; text-transform: none; top: -14px; }
 
 /* ---------- 12-hour automatic road-report update (Settings) ---------- */
