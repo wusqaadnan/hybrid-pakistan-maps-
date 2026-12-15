@@ -1,7 +1,7 @@
 /* Service worker: keeps the app shell available offline and caches map tiles
    the user has already viewed (no bulk tile downloading, per the OSM tile policy). */
-const SHELL = 'hpm-shell-v11';
-const TILES = 'hpm-tiles-v2';
+const SHELL = 'hpm-shell-v12';
+const TILES = 'hpm-tiles-v3';
 const MAX_TILES = 3000;
 const SHELL_FILES = [
   './', 'index.html', 'css/app.css', 'js/i18n.js', 'js/offline.js', 'js/backend.js', 'js/ml-model.js', 'js/ml.js', 'js/roads.js', 'js/cv-model.js', 'js/cv.js', 'js/app.js', 'icon.svg', 'manifest.webmanifest',

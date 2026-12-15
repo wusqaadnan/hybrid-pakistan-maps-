@@ -67,10 +67,16 @@
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   // Esri World Street Map: colour street tiles that need no key.
   // (tile.openstreetmap.org is volunteer-run and blocks app traffic under its tile usage policy; CARTO now needs a key.)
-  const tiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-    maxZoom: 19, maxNativeZoom: 18, className: 'base-tiles',
+  // Where Esri has no detail (zoom 18-19 outside big cities) it used to send a grey "Map data not yet
+  // available" picture that covered everything. blankTile=false makes it answer 404 instead, the empty
+  // spot stays transparent, and the zoom-17 layer underneath (shown enlarged) fills it. Under both lies
+  // the built-in Pakistan map, so there is always a map.
+  const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}?blankTile=false';
+  const tiles = L.tileLayer(ESRI, {
+    maxZoom: 19, maxNativeZoom: 19, className: 'base-tiles', zIndex: 2,
     attribution: 'Tiles © <a href="https://www.esri.com">Esri</a> — Esri, HERE, Garmin, USGS, NGA, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, GIS User Community',
   }).addTo(map);
+  L.tileLayer(ESRI, { minZoom: 18, maxZoom: 19, maxNativeZoom: 17, className: 'base-tiles', zIndex: 1 }).addTo(map);
   /* ---------- permanent map of Pakistan (data/pk/*.json, built from OpenStreetMap by tools/build_pk_osm.py) ----------
      Drawn under the online tiles, so it is what you see whenever tiles are missing: offline, a slow
      connection, a blocked tile server. Country, provinces, districts, main roads, cities, towns and villages;
