@@ -1,11 +1,15 @@
 /* Service worker: keeps the app shell available offline and caches map tiles
    the user has already viewed (no bulk tile downloading, per the OSM tile policy). */
-const SHELL = 'hpm-shell-v10';
+const SHELL = 'hpm-shell-v11';
 const TILES = 'hpm-tiles-v2';
 const MAX_TILES = 3000;
 const SHELL_FILES = [
-  './', 'index.html', 'css/app.css', 'js/i18n.js', 'js/offline.js', 'js/backend.js', 'js/ml-model.js', 'js/ml.js', 'js/roads.js', 'js/cv-model.js', 'js/cv.js', 'js/app.js', 'data/pk/base.json', 'data/pk/roads-1.json', 'icon.svg', 'manifest.webmanifest',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+  './', 'index.html', 'css/app.css', 'js/i18n.js', 'js/offline.js', 'js/backend.js', 'js/ml-model.js', 'js/ml.js', 'js/roads.js', 'js/cv-model.js', 'js/cv.js', 'js/app.js', 'icon.svg', 'manifest.webmanifest',
+  // Leaflet is kept inside the app, so the map never depends on a CDN
+  'js/vendor/leaflet/leaflet.js', 'js/vendor/leaflet/leaflet.css', 'js/vendor/leaflet/images/layers.png', 'js/vendor/leaflet/images/layers-2x.png',
+  'js/vendor/leaflet/images/marker-icon.png', 'js/vendor/leaflet/images/marker-icon-2x.png', 'js/vendor/leaflet/images/marker-shadow.png',
+  // the whole built-in map of Pakistan, stored on install so it works offline from the first visit
+  'data/pk/base.json', 'data/pk/roads-1.json', 'data/pk/roads-2.json', 'data/pk/places.json',
 ];
 
 self.addEventListener('install', e => {
@@ -45,7 +49,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // App shell: network first so edits show up, cache as fallback
-  if (url.origin === location.origin || url.hostname === 'unpkg.com') {
+  if (url.origin === location.origin) {
     e.respondWith(fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(SHELL).then(c => c.put(req, copy)); }
       return res;

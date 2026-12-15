@@ -79,8 +79,10 @@
   map.createPane('pkLabels').style.zIndex = 160;
   map.getPane('pkLabels').style.pointerEvents = 'none';
   const PK = { files: {}, data: {} };
+  // A failed download is forgotten, so the next call tries again (the map never stays empty).
   const pkFile = name => PK.files[name] || (PK.files[name] = fetch('data/pk/' + name + '.json')
-    .then(r => r.ok ? r.json() : null).catch(() => null).then(d => (PK.data[name] = d)));
+    .then(r => r.ok ? r.json() : null).catch(() => null)
+    .then(d => { if (!d) delete PK.files[name]; return (PK.data[name] = d); }));
   const pkShapes = L.layerGroup().addTo(map), pkMinor = L.layerGroup(), pkText = L.layerGroup().addTo(map);
   let pkRenderer = null;
   const ll = pts => pts.map(([x, y]) => [y, x]);
@@ -88,16 +90,27 @@
     const lines = rows.filter(r => r[0] === cls).map(r => ll(r[1]));
     return lines.length ? L.polyline(lines, { renderer: pkRenderer, interactive: false, ...style }) : null;
   }
+  let pkRetry = null, pkRetryWait = 3000;
+  function pkTryAgain() {                    // base map missing: keep trying (3 s, 6 s … up to 1 min)
+    clearTimeout(pkRetry);
+    pkRetry = setTimeout(drawPkBase, pkRetryWait);
+    pkRetryWait = Math.min(pkRetryWait * 2, 60000);
+  }
   async function drawPkBase() {
+    try { await drawPkBaseNow(); } catch (e) { console.error('Pakistan map', e); pkTryAgain(); }
+  }
+  async function drawPkBaseNow() {
+    const base = await pkFile('base');
+    if (!base) { pkTryAgain(); return; }
+    pkRetryWait = 3000;
     pkShapes.clearLayers(); pkMinor.clearLayers();
     pkRenderer = L.canvas({ pane: 'pkBase', padding: 0.5 });
-    const base = await pkFile('base');
-    if (!base) return;
     const geo = (data, style) => L.geoJSON(data, { renderer: pkRenderer, interactive: false, style }).addTo(pkShapes);
     geo(base.country, () => ({ stroke: false, fillColor: css('map-land'), fillOpacity: 1 }));
     geo(base.districts, () => ({ color: css('rule'), weight: 0.8, fill: false }));
     geo(base.provinces, () => ({ color: css('ink-3'), weight: 1.2, dashArray: '5 4', fill: false }));
     const r1 = await pkFile('roads-1');
+    if (!r1) pkTryAgain();
     if (r1) [[2, 1.6], [1, 2.2], [0, 2.8]].forEach(([c, w]) => { const l = pkRoads(r1, c, { color: c === 0 ? css('accent') : css('map-road'), weight: w }); if (l) l.addTo(pkShapes); });
     geo(base.country, () => ({ color: css('accent'), weight: 2.5, fill: false }));
     pkMinorLayer();
@@ -137,7 +150,8 @@
     }
   }
   let pkMoveTimer = null;
-  map.on('moveend', () => { clearTimeout(pkMoveTimer); pkMoveTimer = setTimeout(() => { pkMinorLayer(); pkLabelsInView(); }, 120); });
+  map.on('moveend', () => { clearTimeout(pkMoveTimer); pkMoveTimer = setTimeout(() => { pkMinorLayer().catch(() => {}); pkLabelsInView().catch(() => {}); }, 120); });
+  addEventListener('online', () => { if (!PK.data.base || !PK.data['roads-1']) drawPkBase(); });
 
   const canvas = L.canvas({ padding: 0.5 });
   const roadLayer = L.layerGroup();      // downloaded roads drawn offline
